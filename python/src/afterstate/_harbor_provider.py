@@ -4,6 +4,7 @@ import asyncio
 import contextvars
 import shlex
 import tempfile
+from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
 from harbor.environments.base import BaseEnvironment, ExecResult
@@ -27,6 +28,13 @@ from ._runtime import (
 )
 
 _BINDING = contextvars.ContextVar("afterstate_harbor_binding", default=None)
+
+
+@dataclass(frozen=True)
+class _TransferError:
+    """A known task error returned through the gate's completion checks."""
+
+    error: Exception
 
 
 class OwnedEnvironment(BaseEnvironment):
@@ -258,11 +266,15 @@ class OwnedEnvironment(BaseEnvironment):
     async def _upload(self, source, target, *, directory):
         path = PurePosixPath(target)
         if not path.is_absolute() or ".." in path.parts:
-            raise RuntimeFailure("transfer_target_invalid")
+            return _TransferError(RuntimeFailure("transfer_target_invalid"))
         if not directory and (target.endswith("/") or await self.is_dir(str(path))):
             path = path / Path(source).name
         destination = path if directory else path.parent
-        data = pack(source, directory=directory, name=path.name)
+        try:
+            data = pack(source, directory=directory, name=path.name)
+        except (RuntimeFailure, OSError) as error:
+            # No guest write has started. Keep the original local preparation error.
+            return _TransferError(error)
         result = await self.exec("mkdir -p -- " + shlex.quote(str(destination)), user="0")
         if result.return_code:
             raise RuntimeFailure("transfer_unavailable")
@@ -273,46 +285,73 @@ class OwnedEnvironment(BaseEnvironment):
             await self._binding.gate.hold("operation_uncertain")
             raise RuntimeFailure("transfer_unavailable")
 
-    async def _download(self, source, target, *, directory):
+    async def _download_source(self, source):
         path = PurePosixPath(source)
         if not path.is_absolute() or ".." in path.parts:
-            raise RuntimeFailure("transfer_source_invalid")
+            return _TransferError(RuntimeFailure("transfer_source_invalid"))
+        # Do not infer absence from docker cp stderr or arbitrary nonzero exits.
+        code, out, _ = await self._call(
+            [
+                "exec",
+                "--user",
+                "0",
+                self._identifier,
+                "sh",
+                "-c",
+                "source=$1; shift; for parent do "
+                'if test -d "$parent"; then test -x "$parent" || exit 1; '
+                'elif test -e "$parent" || test -L "$parent"; then exit 1; '
+                "else printf missing; exit 0; fi; done; "
+                'if test -e "$source" || test -L "$source"; '
+                "then printf present; else printf missing; fi",
+                "afterstate-transfer",
+                str(path),
+                *(str(parent) for parent in reversed(path.parents)),
+            ]
+        )
+        if code or out not in (b"present", b"missing"):
+            raise RuntimeFailure("transfer_unavailable")
+        if out == b"missing":
+            return _TransferError(FileNotFoundError("owned guest path unavailable"))
+        return path
+
+    async def _download(self, source, target, *, directory):
+        path = await self._download_source(source)
+        if isinstance(path, _TransferError):
+            return path
         source = str(path) + ("/." if directory else "")
         code, data, _ = await self._call(
             ["cp", self._identifier + ":" + source, "-"], output_limit=LIMIT
         )
         if code:
-            raise FileNotFoundError("owned guest path unavailable")
+            raise RuntimeFailure("transfer_unavailable")
         unpack(data, target, directory=directory)
 
+    async def _transfer(self, operation):
+        result = await self._binding.gate.call(self._binding.permit, operation)
+        if isinstance(result, _TransferError):
+            raise result.error
+
     async def upload_file(self, source_path, target_path):
-        await self._binding.gate.call(
-            self._binding.permit, lambda: self._upload(source_path, target_path, directory=False)
-        )
+        await self._transfer(lambda: self._upload(source_path, target_path, directory=False))
 
     async def upload_dir(self, source_dir, target_dir):
-        await self._binding.gate.call(
-            self._binding.permit, lambda: self._upload(source_dir, target_dir, directory=True)
-        )
+        await self._transfer(lambda: self._upload(source_dir, target_dir, directory=True))
 
     async def download_file(self, source_path, target_path):
-        await self._binding.gate.call(
-            self._binding.permit, lambda: self._download(source_path, target_path, directory=False)
-        )
+        await self._transfer(lambda: self._download(source_path, target_path, directory=False))
 
     async def download_dir(self, source_dir, target_dir):
-        await self._binding.gate.call(
-            self._binding.permit, lambda: self._download(source_dir, target_dir, directory=True)
-        )
+        await self._transfer(lambda: self._download(source_dir, target_dir, directory=True))
 
     async def _download_dir_with_exclusions_impl(self, *, source_dir, target_dir, exclude, service):
         if not self.is_main_service(service):
             raise RuntimeFailure("harbor_configuration_unsupported")
 
         async def operation():
-            path = PurePosixPath(source_dir)
-            if not path.is_absolute() or ".." in path.parts:
-                raise RuntimeFailure("transfer_source_invalid")
+            path = await self._download_source(source_dir)
+            if isinstance(path, _TransferError):
+                return path
             args = ["exec", "--user", "0", self._identifier, "tar", "-cf", "-"]
             args += ["--exclude=" + pattern for pattern in exclude]
             args += ["-C", str(path), "."]
@@ -321,7 +360,7 @@ class OwnedEnvironment(BaseEnvironment):
                 raise RuntimeFailure("transfer_unavailable")
             unpack(data, target_dir, directory=True)
 
-        await self._binding.gate.call(self._binding.permit, operation)
+        await self._transfer(operation)
 
     async def download_dir_filtered(
         self, *, source_dir, target_dir, include=None, exclude=None, protect=None
@@ -329,7 +368,9 @@ class OwnedEnvironment(BaseEnvironment):
         async def operation():
             with tempfile.TemporaryDirectory() as temporary:
                 staged = Path(temporary)
-                await self._download(source_dir, staged, directory=True)
+                result = await self._download(source_dir, staged, directory=True)
+                if isinstance(result, _TransferError):
+                    return result
                 paths = [
                     path.relative_to(staged).as_posix()
                     for path in staged.rglob("*")
@@ -345,4 +386,4 @@ class OwnedEnvironment(BaseEnvironment):
                         path.rmdir()
                 unpack(pack(staged, directory=True), target_dir, directory=True)
 
-        await self._binding.gate.call(self._binding.permit, operation)
+        await self._transfer(operation)
