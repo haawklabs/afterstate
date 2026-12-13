@@ -45,6 +45,9 @@ def main():
     license_path = Path(json.loads(result.stdout)["Dir"]) / "LICENSE"
     if "Redistribution and use in source and binary forms" not in license_path.read_text():
         raise AssertionError("runtime dependency license changed")
+    from release import third_party_notices
+
+    third_party_notices()
     print("Public-tree hygiene, documentation links and BSD dependency license checks passed.")
 
 
