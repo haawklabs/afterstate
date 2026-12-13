@@ -85,8 +85,6 @@ Afterstate checks declared evidence and manages disposal only within its support
 
 Executable adapters are trusted code. Framework compatibility is limited to the tested configurations listed above; cloud-provider integrations remain unverified. Existing Docker conformance tests, Firecracker checks and checkpoint-randomness research are relevant prior art. The contribution here is a reusable, explicit contract and additional probe coverage, not a claim that the failure mechanisms are new.
 
-See the [delivery plan](docs/delivery-plan.md) for issue scope and review order.
-
 The [lab challenge matrix](docs/lab-challenges.md) maps reported lifecycle problems to required reproductions, expected verdicts and remaining limits.
 
 ## Documentation
@@ -106,7 +104,7 @@ make integration
 make quality
 ```
 
-See [development and verification](docs/development.md), [safety and privacy](docs/security.md), [scenario coverage](docs/scenarios.md), and the [reviewed implementation plan](docs/implementation-plan.md).
+See [development and verification](docs/development.md), [safety and privacy](docs/security.md), [scenario coverage](docs/scenarios.md), and the [evidence reference](docs/evidence-reference.md).
 
 ## Contributing
 
