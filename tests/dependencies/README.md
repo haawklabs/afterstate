@@ -17,7 +17,7 @@ Install only the selected profile in a fresh environment:
 python -m pip install --only-binary=:all: --require-hashes -r dist/dependencies/inspect.txt
 ```
 
-Third-party source builds are deliberately excluded. Afterstate's own source-distribution checks use pinned build tools with build isolation disabled. A lockfile alone does not establish that the installed environment matches it or that no vulnerabilities exist. CI enforcement and installed-graph auditing are tracked in [issue 179](https://github.com/haawklabs/afterstate/issues/179).
+Third-party source builds are deliberately excluded. Afterstate's own source-distribution checks use pinned build tools with build isolation disabled. A lockfile alone does not establish that the installed environment matches it or that no vulnerabilities exist. See the CI enforcement section below for the installed-graph audit.
 
 ## Updating
 
@@ -29,3 +29,11 @@ python tests/quality/dependency_exports.py --output dist/dependencies --refresh-
 ```
 
 Review version and hash changes. Reinstall selected profiles from their hashed exports and run the applicable framework tests before merging. Do not edit generated hashes manually. When changing the resolver pin, install that version first, regenerate the bootstrap export, and verify it in a fresh environment. Only `bootstrap.txt` is committed as an export; the other profiles are generated from the lock.
+
+## CI enforcement
+
+CI exports the lock with `--locked --offline`, installs third-party wheels with required hashes into empty environments, and audits their actual installed inventories through OSV. Missing results, pagination, malformed responses, and service failures stop the job. Reports retain the environment inventory, Python version, requirement and inventory hashes, query count, timestamp, and completion status. The weekly scheduled workflow repeats these checks for the supported Python versions and profiles.
+
+The setup runner's Python bootstraps the pinned installer and resolver. Build, quality, framework, and installed-consumer checks then run in the separate audited environments. Package smoke tests create empty child environments and install only the locally built Afterstate wheel using the audited parent's installer. They do not seed another copy of pip or resolve third-party dependencies.
+
+A clean report means OSV returned no known advisories for that inventory at that time. It does not establish absence of vulnerabilities, review package capabilities or licenses, or cover a different consumer environment. The base package remains dependency-free and optional framework pins remain separate from this CI lock.

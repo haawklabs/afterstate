@@ -36,6 +36,7 @@ python: build
 	ruff format --check examples tests python
 	$(PYTHON) tests/quality/fixture_tests.py
 	$(PYTHON) tests/quality/integration_tests.py
+	$(PYTHON) tests/quality/dependency_audit_tests.py
 	$(PYTHON) tests/quality/release_tests.py
 	$(PYTHON) tests/quality/platform_tests.py
 	$(PYTHON) tests/quality/inspect_workflow_tests.py
