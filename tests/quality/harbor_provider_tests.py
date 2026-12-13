@@ -97,6 +97,104 @@ class ProviderTests(unittest.IsolatedAsyncioTestCase):
             item.stop()
         self.temp.cleanup()
 
+    async def assert_still_active(self):
+        self.assertEqual(self.gate.state["phase"], "active")
+        with patch(
+            "afterstate._harbor_provider.capture", new=AsyncMock(return_value=(0, b"ready", b""))
+        ):
+            result = await self.environment.exec("printf ready")
+        self.assertEqual(result.stdout, "ready")
+
+    async def test_local_upload_errors_leave_permit_usable(self):
+        await self.environment.start(False)
+        for directory in (False, True):
+            method = self.environment.upload_dir if directory else self.environment.upload_file
+            with self.subTest(directory=directory):
+                with patch.object(self.environment, "is_dir", new=AsyncMock(return_value=False)):
+                    with patch("afterstate._harbor_provider.capture") as command:
+                        with self.assertRaises(RuntimeFailure):
+                            await method(self.root / "missing", "/tmp/target")
+                        command.assert_not_called()
+                await self.assert_still_active()
+
+    async def test_local_preparation_oserror_leaves_permit_usable(self):
+        await self.environment.start(False)
+        with patch("afterstate._harbor_provider.pack", side_effect=PermissionError("fixture")):
+            with self.assertRaises(PermissionError):
+                await self.environment.upload_dir(self.root, "/tmp/target")
+        await self.assert_still_active()
+
+    async def test_missing_download_sources_leave_permit_usable(self):
+        await self.environment.start(False)
+        operations = [
+            lambda: self.environment.download_file("/missing", self.root / "out"),
+            lambda: self.environment.download_dir("/missing", self.root / "out"),
+            lambda: self.environment.download_dir_filtered(
+                source_dir="/missing", target_dir=self.root / "out"
+            ),
+            lambda: self.environment.download_dir_with_exclusions(
+                source_dir="/missing", target_dir=self.root / "out", exclude=[]
+            ),
+        ]
+        for operation in operations:
+            with patch(
+                "afterstate._harbor_provider.capture",
+                new=AsyncMock(return_value=(0, b"missing", b"")),
+            ) as command:
+                with self.assertRaises(FileNotFoundError):
+                    await operation()
+                self.assertEqual(command.await_count, 1)
+            await self.assert_still_active()
+
+    async def test_ambiguous_presence_query_quarantines(self):
+        await self.environment.start(False)
+        with patch(
+            "afterstate._harbor_provider.capture", new=AsyncMock(return_value=(1, b"", b""))
+        ):
+            with self.assertRaises(RuntimeFailure):
+                await self.environment.download_file("/file", self.root / "out")
+        self.assertEqual(self.gate.state["phase"], "quarantined")
+
+    async def test_failed_copy_after_presence_check_quarantines(self):
+        await self.environment.start(False)
+        with patch(
+            "afterstate._harbor_provider.capture",
+            new=AsyncMock(side_effect=[(0, b"present", b""), (1, b"", b"missing")]),
+        ):
+            with self.assertRaises(RuntimeFailure):
+                await self.environment.download_file("/file", self.root / "out")
+        self.assertEqual(self.gate.state["phase"], "quarantined")
+
+    async def test_cancelled_copy_quarantines(self):
+        await self.environment.start(False)
+        with patch(
+            "afterstate._harbor_provider.capture",
+            new=AsyncMock(side_effect=[(0, b"present", b""), asyncio.CancelledError()]),
+        ):
+            with self.assertRaises(asyncio.CancelledError):
+                await self.environment.download_file("/file", self.root / "out")
+        self.assertEqual(self.gate.state["phase"], "quarantined")
+
+    async def test_invalid_download_archive_quarantines(self):
+        await self.environment.start(False)
+        with patch(
+            "afterstate._harbor_provider.capture",
+            new=AsyncMock(side_effect=[(0, b"present", b""), (0, b"invalid archive", b"")]),
+        ):
+            with self.assertRaises(RuntimeFailure):
+                await self.environment.download_file("/file", self.root / "out")
+        self.assertEqual(self.gate.state["phase"], "quarantined")
+
+    async def test_missing_source_cannot_bypass_revoked_permit(self):
+        await self.environment.start(False)
+        await self.gate.hold("operation_uncertain")
+        with patch("afterstate._harbor_provider.capture") as command:
+            with self.assertRaises(Held):
+                await self.environment.upload_dir(self.root / "missing", "/tmp/target")
+            with self.assertRaises(Held):
+                await self.environment.download_file("/missing", self.root / "out")
+            command.assert_not_called()
+
     async def test_failed_directory_setup_does_not_admit(self):
         from harbor.environments.base import ExecResult
 
@@ -125,7 +223,7 @@ class ProviderTests(unittest.IsolatedAsyncioTestCase):
         await self.environment.start(False)
         with patch(
             "afterstate._harbor_provider.capture",
-            new=AsyncMock(return_value=(0, b"x" * ((16 << 20) + 1), b"")),
+            new=AsyncMock(side_effect=[(0, b"present", b""), (0, b"x" * ((16 << 20) + 1), b"")]),
         ):
             with self.assertRaises(RuntimeFailure):
                 await self.environment.download_dir_with_exclusions(

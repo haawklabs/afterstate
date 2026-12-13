@@ -41,13 +41,7 @@ python: build
 	$(PYTHON) tests/quality/inspect_workflow_tests.py
 	$(PYTHON) tests/quality/harbor_workflow_tests.py
 	$(PYTHON) tests/quality/application_tests.py --binary dist/afterstate
-	PYTHONPATH=python/src $(PYTHON) -m unittest discover -s python/tests -p test_runtime.py -q
-	PYTHONPATH=python/src $(PYTHON) -m unittest discover -s python/tests -p test_process.py -q
-	PYTHONPATH=python/src $(PYTHON) -m unittest discover -s python/tests -p test_ownership.py -q
-	PYTHONPATH=python/src $(PYTHON) -m unittest discover -s python/tests -p test_harbor_transfer.py -q
-	PYTHONPATH=python/src $(PYTHON) -m unittest discover -s python/tests -p test_admission.py -q
-	PYTHONPATH=python/src $(PYTHON) -m unittest discover -s python/tests -p test_live.py -q
-	PYTHONPATH=python/src $(PYTHON) -m unittest discover -s python/tests -p test_recovery_guidance.py -q
+	PYTHONPATH=python/src $(PYTHON) -m unittest discover -s python/tests -p 'test_*.py' -q
 
 python-package: build
 	$(PYTHON) -m build --no-isolation --wheel --sdist --outdir dist/python

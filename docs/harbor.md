@@ -78,7 +78,7 @@ An optional asynchronous `configure_trial(trial)` callback can attach trusted ho
 
 Unsupported options fail before allocation: remote task sources, image builds, resume or trajectory loading, separate verifier containers, sidecars, mounts, SSH, streaming, GPUs, custom provider classes, skill or MCP injection, and early stopping by reward. The preflight also rejects implicit task trajectory files. This is a pinned compatibility subset, not support for every Harbor configuration or framework version.
 
-Transfers reject links and special files. Archive and expanded-content limits are 16 MiB with at most 4,096 entries. Filtered downloads bound the entire source before applying filters, so a large excluded subtree can still exceed the limit. File downloads require an exact destination file path. Transfer failures retain ordinary task error semantics; uncertain execution and lifecycle failures hold admission.
+Transfers reject links and special files. Archive and expanded-content limits are 16 MiB with at most 4,096 entries. Filtered downloads bound the entire source before applying filters, so a large excluded subtree can still exceed the limit. File downloads require an exact destination file path. Local upload preparation errors and guest paths confirmed missing before download retain ordinary task error semantics without revoking admission. A failed copy after that check, an ambiguous provider response, an invalid archive, or an interrupted transfer holds admission. A path can change between the presence check and copy; such copy failures remain conservative holds.
 
 ## Evidence and recovery
 
