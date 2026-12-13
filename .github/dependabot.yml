@@ -11,7 +11,10 @@ updates:
       interval: weekly
     open-pull-requests-limit: 5
   - package-ecosystem: pip
-    directory: /tests/quality
+    directories:
+      - /
+      - /tests/quality
+      - /tests/integration/platforms
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
