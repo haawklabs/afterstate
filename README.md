@@ -4,7 +4,9 @@ Check declared environment lifecycle requirements and verify disposal between su
 
 Afterstate provides a Go evaluator and owned probes for reset, resume and process-clone contracts. Its Python integrations preserve original task results while adding separate lifecycle evidence. Harbor trials and explicitly enabled serial Inspect admission hold subsequent work when disposal fails or cannot be verified. Recovery can remove validated owned resources without changing the original outcome.
 
-**Status: initial development.** Install from source using the [quickstart](docs/quickstart.md). The Python package is marked alpha; these instructions build local artifacts and do not assume a published package or stable release. Framework support is limited to the [documented versions and local Docker configurations](docs/compatibility.md).
+**Status: initial development.** The [development prerelease](https://github.com/haawklabs/afterstate/releases/tag/v0.1.0-dev) provides Go binaries and Python artifacts. Follow [Go installation](docs/go.md), [Python integration installation](docs/python.md#install-a-verified-development-release), or build from source using the [quickstart](docs/quickstart.md). The Python package remains alpha; GitHub release downloads are separate from PyPI publication. Framework support is limited to the [documented versions and local Docker configurations](docs/compatibility.md).
+
+The core and public [`audit` library](docs/go.md) are Go. The optional [Python package](docs/python.md) integrates the separately installed core with supported Python frameworks.
 
 Start with [how it works](docs/design.md), [a runnable Inspect task](docs/inspect.md#install-and-run), or [offline Harbor trials](docs/harbor.md#runnable-offline-example). Review [adoption safety](docs/adoption-safety.md) before integrating your own workloads.
 
@@ -72,7 +74,7 @@ Stateful orchestration and probes currently require Linux amd64 or arm64. Offlin
 
 ## Security and verification
 
-The default Docker runner operates only on containers and volumes it creates, and Afterstate sends no telemetry ([safety and privacy](docs/security.md)). Published software release assets carry build provenance attestations that can be checked with `gh attestation verify` ([RELEASING.md](https://github.com/haawklabs/afterstate/blob/main/RELEASING.md)). Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
+The default Docker runner operates only on containers and volumes it creates, and Afterstate sends no telemetry ([safety and privacy](docs/security.md)). Software files listed in the release `SHA256SUMS` file carry build provenance attestations that can be checked with `gh attestation verify` ([RELEASING.md](https://github.com/haawklabs/afterstate/blob/main/RELEASING.md)). Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 
 ## Limits
 

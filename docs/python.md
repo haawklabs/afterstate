@@ -4,7 +4,7 @@ The Python package evaluates supplied OS lifecycle evidence through a separately
 
 The supported path is Linux with Python 3.11 or 3.12 and core version `0.1.0-dev`. The base package uses only the Python standard library. The optional [Inspect integration](inspect.md) supports owned local Docker evaluations. The [Harbor integration](harbor.md) supports serial offline local trials on Python 3.12 with independent disposal verification. Clone and application evidence are outside the package interface. Existing direct-file examples remain separate compatibility fixtures.
 
-The distribution name is `haawklabs-afterstate`; the import package remains `afterstate`. The PyPI name `afterstate` belongs to an unrelated project. Use a fresh virtual environment and the local artifacts below; do not install that unrelated distribution for this project. A distribution name in this source tree does not establish package-index publication.
+The distribution name is `haawklabs-afterstate`; the import package remains `afterstate`. The PyPI name `afterstate` belongs to an unrelated project. Use a fresh virtual environment and the verified release or local artifacts below; do not install that unrelated distribution for this project. A distribution name in this source tree does not establish package-index publication.
 
 ## Build and install
 
@@ -28,11 +28,38 @@ python3 -m venv "$consumer_dir/venv"
 
 These instructions use local artifacts. They do not require or imply a package-index publication. The wheel contains no Go binary or test fixture. Installing the base package does not install Inspect; the `inspect` extra adds its pinned dependency.
 
-## GitHub release artifacts
+## Install a verified development release
 
-The release workflow builds the wheel and source archive from the same clean revision as the Go binaries. It tests both Python artifacts in fresh consumer environments before generating checksums and build attestations. Development tags produce prereleases. Check the [releases page](https://github.com/haawklabs/afterstate/releases) for available releases; workflow support alone does not mean a release has been published.
+The `v0.1.0-dev` GitHub prerelease provides the core binaries, Python wheel and source archive. It is an initial development release with the compatibility limits documented above. It is separate from PyPI publication.
 
-For a published release, download `SHA256SUMS`, the Python wheel, and the Go binary for your platform. Verify each downloaded asset against its checksum and GitHub build attestation before installing it. The wheel does not include the core executable. Configure `Client` with the absolute path to the independently installed executable. GitHub release downloads are separate from PyPI publication.
+For Linux amd64, download the executable and wheel with the GitHub CLI:
+
+```sh
+set -eu
+gh release download v0.1.0-dev --repo haawklabs/afterstate \
+  --pattern afterstate-linux-amd64 \
+  --pattern haawklabs_afterstate-0.1.0.dev0-py3-none-any.whl \
+  --pattern SHA256SUMS --dir afterstate-download
+cd afterstate-download
+sha256sum --ignore-missing --check SHA256SUMS
+```
+
+Verify both files against the release workflow and the published source commit before executing or installing them:
+
+```sh
+set -eu
+for asset in afterstate-linux-amd64 haawklabs_afterstate-0.1.0.dev0-py3-none-any.whl; do
+  gh attestation verify "$asset" --repo haawklabs/afterstate \
+    --signer-workflow haawklabs/afterstate/.github/workflows/release.yml \
+    --source-digest 48901af18545fdc536a07924c40e9782be685d0b \
+    --source-ref refs/heads/main --deny-self-hosted-runners
+done
+chmod 700 afterstate-linux-amd64
+python3 -m venv venv
+venv/bin/python -m pip install --no-index --no-deps ./haawklabs_afterstate-0.1.0.dev0-py3-none-any.whl
+```
+
+Pass the absolute path to `afterstate-linux-amd64` when constructing `Client`. This installs the base client only; the framework guides describe their optional pinned dependencies. Use the matching core asset for a different supported architecture.
 
 ## Evaluate evidence
 
