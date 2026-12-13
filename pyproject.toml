@@ -27,6 +27,17 @@ Repository = "https://github.com/haawklabs/afterstate"
 Documentation = "https://github.com/haawklabs/afterstate/blob/main/docs/python.md"
 Issues = "https://github.com/haawklabs/afterstate/issues"
 
+[dependency-groups]
+installer = ["pip==26.3.1"]
+bootstrap = [{include-group = "installer"}, "uv==0.13.15"]
+build = [{include-group = "installer"}, "build==1.6.1", "hatchling==1.33.0"]
+quality = [
+    {include-group = "bootstrap"},
+    {include-group = "build"},
+    "jsonschema==4.26.0",
+    "ruff==0.17.7",
+]
+
 [tool.hatch.build.targets.wheel]
 packages = ["python/src/afterstate"]
 

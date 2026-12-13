@@ -521,10 +521,20 @@ def artifacts(options):
             raise AssertionError("wheel and source-distribution contents disagree")
         for name, artifact in (("wheel", wheel), ("sdist", from_sdist[0])):
             environment = root / f"env-{name}"
-            venv.EnvBuilder(with_pip=True).create(environment)
+            venv.EnvBuilder(with_pip=False).create(environment)
             interpreter = environment / "bin/python"
             execute(
-                [str(interpreter), "-m", "pip", "install", "--no-index", "--no-deps", str(artifact)]
+                [
+                    options.build_python,
+                    "-m",
+                    "pip",
+                    "--python",
+                    str(interpreter),
+                    "install",
+                    "--no-index",
+                    "--no-deps",
+                    str(artifact),
+                ]
             )
             consumer = root / f"consumer-{name}"
             consumer.mkdir()
