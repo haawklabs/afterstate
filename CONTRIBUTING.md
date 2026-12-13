@@ -1,6 +1,6 @@
 # Contributing
 
-Start with the [delivery plan](docs/delivery-plan.md). Create a scoped issue with acceptance criteria before implementation, then open one focused PR for that issue. Tests accompany the behavior they validate. Keep unrelated changes separate.
+Create a scoped issue with acceptance criteria before implementation, then open one focused PR for that issue. Tests accompany the behavior they validate. Keep unrelated changes separate. See [development and verification](docs/development.md) for local checks and [scenario coverage](docs/scenarios.md) for validation requirements.
 
 Dependent PRs remain drafts until their prerequisites merge and the source is restacked and retested. Do not merge a child into an unmerged feature branch. Preserve a clear issue-to-PR mapping and state the validation performed on the submitted revision.
 
