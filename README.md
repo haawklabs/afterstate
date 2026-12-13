@@ -2,7 +2,6 @@
 
 [![CI](https://github.com/haawklabs/afterstate/actions/workflows/ci.yml/badge.svg)](https://github.com/haawklabs/afterstate/actions/workflows/ci.yml)
 [![Go Reference](https://pkg.go.dev/badge/github.com/haawklabs/afterstate/audit.svg)](https://pkg.go.dev/github.com/haawklabs/afterstate/audit)
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
 [Documentation](docs/README.md) · [Releases](https://github.com/haawklabs/afterstate/releases) · [Contributing](CONTRIBUTING.md)
 
