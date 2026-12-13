@@ -153,6 +153,7 @@ jobs:
           echo "$TOOL_BIN" >> "$GITHUB_PATH"
           python -m pip install --only-binary=:all: --require-hashes -r tests/dependencies/bootstrap.txt
           python tests/quality/dependency_exports.py --output dist/dependencies
+          python tests/quality/dependency_audit.py --lock uv.lock --output dist/dependency-audits/lock.json
           python tests/quality/dependency_environment.py --environment "$RUNNER_TEMP/quality-venv" --requirements dist/dependencies/quality.txt --report dist/dependency-audits/quality.json
           echo "$RUNNER_TEMP/quality-venv/bin" >> "$GITHUB_PATH"
       - name: Language, schema, fuzz and build checks

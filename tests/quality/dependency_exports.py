@@ -34,9 +34,12 @@ def export(output, refresh_bootstrap=False):
     ]:
         raise ValueError("build backend and locked build tools disagree")
     for name in ("inspect", "harbor"):
-        requirement = project["project"]["optional-dependencies"][name][0].split(";", 1)[0].strip()
+        requirements = {
+            item.split(";", 1)[0].strip()
+            for item in project["project"]["optional-dependencies"][name]
+        }
         declared = (ROOT / f"tests/integration/platforms/requirements-{name}.txt").read_text()
-        if declared.strip() != requirement:
+        if set(declared.splitlines()) != requirements:
             raise ValueError("framework requirement and optional extra disagree")
     with tempfile.TemporaryDirectory() as temporary:
         generated = Path(temporary)
