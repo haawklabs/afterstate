@@ -6,6 +6,12 @@ This illustrative animation explains lifecycle checks and the supported disposal
 
 [Static walkthrough](media/walkthrough-static.svg) · [Reproducible sources](media/src/README.md) · [Compatibility](compatibility.md)
 
+## Download the animation
+
+The [WebM video](https://github.com/haawklabs/afterstate/releases/download/v0.1.0-dev/afterstate-walkthrough.webm) and [GIF](https://github.com/haawklabs/afterstate/releases/download/v0.1.0-dev/afterstate-walkthrough.gif) are 106-second, 1280×720 exports of the tagged SVG. Verify downloaded media with [MEDIA-SHA256SUMS](https://github.com/haawklabs/afterstate/releases/download/v0.1.0-dev/MEDIA-SHA256SUMS). These checksums are separate from software build attestations.
+
+The GIF loops and does not respect reduced-motion preferences. Use the static overview or the text below if motion is unwanted. The video and GIF are illustrative documentation, not captured test evidence.
+
 ## 0–7 seconds: purpose
 
 Afterstate verifies declared lifecycle requirements between tasks while preserving original task outcomes. The supported runtime path uses owned local environments and explicit evidence.
