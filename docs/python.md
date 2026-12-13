@@ -4,9 +4,20 @@ The Python package evaluates supplied OS lifecycle evidence through a separately
 
 Current source builds require Python 3.11.5 or newer. The supported path is Linux with the maintained Python 3.11 or 3.12 patch releases and core version `0.1.0`. The Inspect extra requires Soup Sieve 4.1.4 or newer. Previously published development artifacts retain their original metadata. The base package uses only the Python standard library. The optional [Inspect integration](inspect.md) supports owned local Docker evaluations. The [Harbor integration](harbor.md) supports serial offline local trials on Python 3.12 with independent disposal verification. Clone and application evidence are outside the package interface. Existing direct-file examples remain separate compatibility fixtures.
 
-The distribution name is `haawklabs-afterstate`; the import package remains `afterstate`. The PyPI name `afterstate` belongs to an unrelated project. Use a fresh virtual environment and the verified release or local artifacts below; do not install that unrelated distribution for this project. A distribution name in this source tree does not establish package-index publication.
+The distribution name is `haawklabs-afterstate`; the import package remains `afterstate`. The PyPI name `afterstate` belongs to an unrelated project. Use a fresh virtual environment and the verified release or local artifacts below; do not install that unrelated distribution for this project. Version 0.1.0 is published on [PyPI](https://pypi.org/project/haawklabs-afterstate/0.1.0/).
 
-## Build and install
+## Install from PyPI
+
+Install the base client in a fresh environment:
+
+```sh
+python3 -m venv venv
+venv/bin/python -m pip install 'haawklabs-afterstate==0.1.0'
+```
+
+Install the matching [Go executable](go.md#install-the-command-line-tool) separately, or use a [verified release binary](#install-a-verified-release). Pass its absolute path to `Client`. The base client needs no framework dependencies. Use the `inspect` or `harbor` extras only for those integrations, as described in their guides.
+
+## Build and install from source
 
 From the repository checkout, build the executable and Python artifacts:
 

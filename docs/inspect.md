@@ -6,19 +6,17 @@ Initial support is Inspect 0.3.297, Linux, a local Docker engine, and one finite
 
 ## Install and run
 
-Build the executable and wheel from the same repository revision. Install the wheel and its pinned Inspect extra in a new virtual environment. There is no package-index release or bundled executable in this workflow.
+Install the published package with its pinned Inspect extra in a fresh environment, then install the matching [Go executable](go.md#install-the-command-line-tool). The wheel does not bundle the executable.
 
 ```sh
-make build
-python3 -m venv dist/build-venv
-dist/build-venv/bin/python -m pip install build==1.6.1 hatchling==1.33.0
-dist/build-venv/bin/python -m build --no-isolation --wheel --outdir dist/python
 consumer_dir=$(mktemp -d)
 python3 -m venv "$consumer_dir/venv"
-"$consumer_dir/venv/bin/python" -m pip install 'dist/python/haawklabs_afterstate-0.1.0-py3-none-any.whl[inspect]'
+"$consumer_dir/venv/bin/python" -m pip install 'haawklabs-afterstate[inspect]==0.1.0'
 ```
 
-Copy [the ordinary example](../examples/inspect/local_task.py) into another project. It doubles two integers in Docker, scores their answers and checks that its owned file markers survive the solver. It uses Inspect's mock model without model or cloud API calls. Pull the pinned image before execution:
+For source builds, use the [Python build instructions](python.md#build-and-install-from-source) and install the resulting wheel with its `inspect` extra.
+
+Copy [the ordinary example](https://github.com/haawklabs/afterstate/blob/v0.1.0/examples/inspect/local_task.py) into another project. It doubles two integers in Docker, scores their answers and checks that its owned file markers survive the solver. It uses Inspect's mock model without model or cloud API calls. Pull the pinned image before execution:
 
 ```sh
 export DOCKER_HOST=unix:///var/run/docker.sock

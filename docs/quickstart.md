@@ -4,11 +4,10 @@ Start with the path that matches your project. You can inspect a report without 
 
 ## Read a lifecycle report
 
-From a repository checkout with Go 1.27 or later:
+Install the [released Go CLI](go.md#install-the-command-line-tool) and obtain the [example evidence](https://github.com/haawklabs/afterstate/blob/v0.1.0/examples/evidence/reset-clean.json). With `afterstate` on your `PATH`:
 
 ```sh
-make build
-dist/afterstate evaluate --input examples/evidence/reset-clean.json
+afterstate evaluate --input reset-clean.json
 ```
 
 This evaluates committed synthetic evidence. It exercises the evaluator and output format, not a live environment or an independent verification of the supplied evidence.
@@ -24,7 +23,7 @@ A pass applies to the declared contract. It is not an admission permit or a cert
 
 ## Run an Inspect task
 
-Follow [Inspect installation and the runnable example](inspect.md#install-and-run). Build the core and wheel from the same revision and install the wheel with its pinned Inspect extra. The example doubles two integers and scores the answers using Inspect's mock model.
+Follow [Inspect installation and the runnable example](inspect.md#install-and-run). Install the published package with its pinned Inspect extra and the matching released core executable. The example doubles two integers and scores the answers using Inspect's mock model.
 
 Use the example's `--enforce-disposal` option for the serial admission workflow. It creates a fresh container for every sample and holds the next sample until the prior owned allocations are independently confirmed absent. A clean run has a usable audit and closed admission. Original Inspect logs and scores remain separate private task data.
 
@@ -32,7 +31,7 @@ The ordinary audit-only mode also creates fresh sample containers, but does not 
 
 ## Run Harbor trials
 
-Follow [the runnable Harbor example](harbor.md#runnable-offline-example). Install the local wheel with its pinned Harbor extra into Python 3.12. The example's oracle agent aggregates quantities from a CSV file, and the verifier checks the output. This tests integration behavior, not model capability.
+Follow [the runnable Harbor example](harbor.md#runnable-offline-example). Install the published package with its pinned Harbor extra into Python 3.12. The example's oracle agent aggregates quantities from a CSV file, and the verifier checks the output. This tests integration behavior, not model capability.
 
 Each trial receives a fresh container. A clean two-trial example reports two correct task results and closed admission with two verified disposals. A lifecycle completion flag alone does not establish task correctness.
 
@@ -40,7 +39,7 @@ Each trial receives a fresh container. A clean two-trial example reports two cor
 
 Both framework examples require the documented Linux Docker setup, the pinned dependency versions and an already available digest-pinned image. Use the explicit local daemon configuration in the framework guide. Unset Docker context and TLS overrides. Keep a new private work directory for each run, outside the repository.
 
-These instructions build and install local artifacts. They do not assume an available package-index release. The Python wheel does not contain the Go executable. Harbor disposal admission does not need that executable; Inspect's solver-boundary audit does.
+The Python distribution on PyPI is `haawklabs-afterstate`; the unrelated `afterstate` distribution is not this project. The Python wheel does not contain the Go executable. Harbor disposal admission does not need that executable; Inspect's solver-boundary audit does.
 
 ## Observe and recover
 
