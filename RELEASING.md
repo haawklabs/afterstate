@@ -24,7 +24,7 @@ Requires the [GitHub CLI](https://cli.github.com/) and `sha256sum`. Obtain the e
 ```sh
 set -eu
 sha256sum --check --ignore-missing SHA256SUMS
-for asset in afterstate-linux-amd64 haawklabs_afterstate-0.1.0.dev0-py3-none-any.whl; do
+for asset in afterstate-linux-amd64 haawklabs_afterstate-0.1.0-py3-none-any.whl; do
   gh attestation verify "$asset" \
     --repo haawklabs/afterstate \
     --signer-workflow haawklabs/afterstate/.github/workflows/release.yml \
@@ -41,7 +41,7 @@ Attestations name the repository that signed them. A release created before a re
 ## Cutting a release
 
 1. Confirm every required check passed on the exact `main` revision to release.
-2. Create and push a protected tag matching `VERSION` at that revision.
+2. Create and push a protected tag matching the core and package versions at that revision. `VERSION` is generated in the release assets.
 3. Run the Release workflow from `main` with that tag. Do not advance `main` during publication preparation.
 4. Download all published software assets. Verify the complete checksum manifest and each attestation against the expected source commit.
 5. Test the downloaded wheel and source archive with the downloaded Linux core in fresh consumer environments.

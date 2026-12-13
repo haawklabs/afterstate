@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "haawklabs-afterstate"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Validate supplied lifecycle evidence with the Afterstate core"
 readme = "docs/python.md"
 requires-python = ">=3.11.5"
@@ -12,7 +12,7 @@ license = "Apache-2.0"
 license-files = ["LICENSE"]
 dependencies = []
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 5 - Production/Stable",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",

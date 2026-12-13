@@ -1,15 +1,15 @@
 # Go library and command-line tool
 
-The Go module is `github.com/haawklabs/afterstate`. Its public [`audit` package](https://pkg.go.dev/github.com/haawklabs/afterstate@v0.1.0-dev/audit) evaluates supplied lifecycle evidence in process. Python is not required for this API or to install the Go command-line tool. Individual probes and framework integrations can have additional runtime dependencies. Python integration packages connect the executable to supported Inspect and Harbor workloads.
+The Go module is `github.com/haawklabs/afterstate`. Its public [`audit` package](https://pkg.go.dev/github.com/haawklabs/afterstate@v0.1.0/audit) evaluates supplied lifecycle evidence in process. Python is not required for this API or to install the Go command-line tool. Individual probes and framework integrations can have additional runtime dependencies. Python integration packages connect the executable to supported Inspect and Harbor workloads.
 
-The initial development version is `v0.1.0-dev`. It is not a stable API commitment. Use Go 1.27 or later.
+The first stable release is `v0.1.0`. Use Go 1.27 or later. The module remains pre-1.0; future minor releases may change APIs, so review release notes before upgrading.
 
 ## Use the library
 
 From your own Go module:
 
 ```sh
-go get github.com/haawklabs/afterstate@v0.1.0-dev
+go get github.com/haawklabs/afterstate@v0.1.0
 ```
 
 This program reads reset or resume evidence from standard input and writes a JSON report:
@@ -48,7 +48,7 @@ Evaluation checks the supplied evidence and its declared contract. It does not c
 ## Install the command-line tool
 
 ```sh
-go install github.com/haawklabs/afterstate/cmd/afterstate@v0.1.0-dev
+go install github.com/haawklabs/afterstate/cmd/afterstate@v0.1.0
 ```
 
-Alternatively, use the platform binaries in the [GitHub prerelease](https://github.com/haawklabs/afterstate/releases/tag/v0.1.0-dev) and follow [release verification](../RELEASING.md). See the [quickstart](quickstart.md) for commands and the [compatibility matrix](compatibility.md) for platform limits.
+Alternatively, use the platform binaries in the [GitHub release](https://github.com/haawklabs/afterstate/releases/tag/v0.1.0) and follow [release verification](../RELEASING.md). See the [quickstart](quickstart.md) for commands and the [compatibility matrix](compatibility.md) for platform limits.

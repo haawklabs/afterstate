@@ -357,7 +357,7 @@
       ],
       "properties": {
         "tool_version": {
-          "const": "0.1.0-dev"
+          "const": "0.1.0"
         },
         "version": {
           "const": "afterstate/application/v1"

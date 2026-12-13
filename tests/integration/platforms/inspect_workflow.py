@@ -140,7 +140,7 @@ def assert_report(report, states, operation, code):
     ]
     expected = {
         "version": "afterstate/v1",
-        "tool_version": "0.1.0-dev",
+        "tool_version": "0.1.0",
         "evidence": "supplied",
         "operation": operation,
         "findings": findings,

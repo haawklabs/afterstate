@@ -15,7 +15,7 @@ dist/build-venv/bin/python -m pip install build==1.6.1 hatchling==1.33.0
 dist/build-venv/bin/python -m build --no-isolation --wheel --outdir dist/python
 consumer_dir=$(mktemp -d)
 python3 -m venv "$consumer_dir/venv"
-"$consumer_dir/venv/bin/python" -m pip install 'dist/python/haawklabs_afterstate-0.1.0.dev0-py3-none-any.whl[inspect]'
+"$consumer_dir/venv/bin/python" -m pip install 'dist/python/haawklabs_afterstate-0.1.0-py3-none-any.whl[inspect]'
 ```
 
 Copy [the ordinary example](../examples/inspect/local_task.py) into another project. It doubles two integers in Docker, scores their answers and checks that its owned file markers survive the solver. It uses Inspect's mock model without model or cloud API calls. Pull the pinned image before execution:
@@ -75,7 +75,7 @@ result = await evaluate_async(
 )
 ```
 
-`contract` accepts a contract dictionary or a JSON file path. `binary` must select a trusted absolute executable path with core version `0.1.0-dev`. `OwnedDocker` requires an image digest. `max_samples` is explicit concurrency, from 1 through 256. The task requires a nonempty `MemoryDataset` of at most 256 samples. Missing sample identifiers are assigned on copied samples; duplicate or ambiguously normalized identifiers are rejected. Task and sample checkpoint settings, existing sandboxes, and files targeting `/afterstate` are rejected before allocation. The original task and samples remain unchanged.
+`contract` accepts a contract dictionary or a JSON file path. `binary` must select a trusted absolute executable path with core version `0.1.0`. `OwnedDocker` requires an image digest. `max_samples` is explicit concurrency, from 1 through 256. The task requires a nonempty `MemoryDataset` of at most 256 samples. Missing sample identifiers are assigned on copied samples; duplicate or ambiguously normalized identifiers are rejected. Task and sample checkpoint settings, existing sandboxes, and files targeting `/afterstate` are rejected before allocation. The original task and samples remain unchanged.
 
 `result.logs` is the original list of Inspect logs. These logs and the work directory contain private operational data, including commands and identities. They are not sanitized publication artifacts.
 
