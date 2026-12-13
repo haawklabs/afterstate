@@ -38,6 +38,7 @@ jobs:
         run: |
           python -m pip install --only-binary=:all: --require-hashes -r tests/dependencies/bootstrap.txt
           python tests/quality/dependency_exports.py --output dist/dependencies
+          python tests/quality/dependency_audit.py --lock uv.lock --output dist/dependency-audits/lock.json
           python tests/quality/dependency_environment.py --environment "$RUNNER_TEMP/build-venv" --requirements dist/dependencies/build.txt --report dist/dependency-audits/build.json
           echo "$RUNNER_TEMP/build-venv/bin" >> "$GITHUB_PATH"
       - name: Verify protected source and required CI, then rebuild

@@ -7,7 +7,7 @@ name = "haawklabs-afterstate"
 version = "0.1.0.dev0"
 description = "Validate supplied lifecycle evidence with the Afterstate core"
 readme = "docs/python.md"
-requires-python = ">=3.11"
+requires-python = ">=3.11.5"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 dependencies = []
@@ -19,7 +19,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-inspect = ["inspect-ai==0.3.297"]
+inspect = ["inspect-ai==0.3.297", "soupsieve>=4.0"]
 harbor = ["harbor==0.28.0; python_version >= '3.12'"]
 
 [project.urls]
