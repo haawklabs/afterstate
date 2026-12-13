@@ -2,7 +2,7 @@
 
 The Python package evaluates supplied OS lifecycle evidence through a separately installed Afterstate executable. It validates the report contract and returns all four outcomes as data: pass (0), contract violation (1), execution error (2), or incomplete coverage (3). The Go core interprets evidence. This client does not collect evidence or authenticate its origin.
 
-Current source builds require Python 3.11.5 or newer. The supported path is Linux with the maintained Python 3.11 or 3.12 patch releases and core version `0.1.0-dev`. The Inspect extra requires Soup Sieve 4.1.4 or newer. Previously published development artifacts retain their original metadata. The base package uses only the Python standard library. The optional [Inspect integration](inspect.md) supports owned local Docker evaluations. The [Harbor integration](harbor.md) supports serial offline local trials on Python 3.12 with independent disposal verification. Clone and application evidence are outside the package interface. Existing direct-file examples remain separate compatibility fixtures.
+Current source builds require Python 3.11.5 or newer. The supported path is Linux with the maintained Python 3.11 or 3.12 patch releases and core version `0.1.0`. The Inspect extra requires Soup Sieve 4.1.4 or newer. Previously published development artifacts retain their original metadata. The base package uses only the Python standard library. The optional [Inspect integration](inspect.md) supports owned local Docker evaluations. The [Harbor integration](harbor.md) supports serial offline local trials on Python 3.12 with independent disposal verification. Clone and application evidence are outside the package interface. Existing direct-file examples remain separate compatibility fixtures.
 
 The distribution name is `haawklabs-afterstate`; the import package remains `afterstate`. The PyPI name `afterstate` belongs to an unrelated project. Use a fresh virtual environment and the verified release or local artifacts below; do not install that unrelated distribution for this project. A distribution name in this source tree does not establish package-index publication.
 
@@ -23,40 +23,41 @@ Install the wheel into an ordinary consumer environment:
 afterstate_checkout=$(pwd)
 consumer_dir=$(mktemp -d)
 python3 -m venv "$consumer_dir/venv"
-"$consumer_dir/venv/bin/python" -m pip install "$afterstate_checkout/dist/python/haawklabs_afterstate-0.1.0.dev0-py3-none-any.whl"
+"$consumer_dir/venv/bin/python" -m pip install "$afterstate_checkout/dist/python/haawklabs_afterstate-0.1.0-py3-none-any.whl"
 ```
 
 These instructions use local artifacts. They do not require or imply a package-index publication. The wheel contains no Go binary or test fixture. Installing the base package does not install Inspect; the `inspect` extra adds its pinned dependency.
 
-## Install a verified development release
+## Install a verified release
 
-The `v0.1.0-dev` GitHub prerelease provides the core binaries, Python wheel and source archive. It is an initial development release with the compatibility limits documented above. It is separate from PyPI publication.
+The `v0.1.0` stable GitHub release provides the core binaries, Python wheel and source archive within the compatibility limits documented above. GitHub downloads and PyPI publication are separate.
 
 For Linux amd64, download the executable and wheel with the GitHub CLI:
 
 ```sh
 set -eu
-gh release download v0.1.0-dev --repo haawklabs/afterstate \
+gh release download v0.1.0 --repo haawklabs/afterstate \
   --pattern afterstate-linux-amd64 \
-  --pattern haawklabs_afterstate-0.1.0.dev0-py3-none-any.whl \
+  --pattern haawklabs_afterstate-0.1.0-py3-none-any.whl \
   --pattern SHA256SUMS --dir afterstate-download
 cd afterstate-download
 sha256sum --ignore-missing --check SHA256SUMS
 ```
 
-Verify both files against the release workflow and the published source commit before executing or installing them:
+Obtain the full source commit from the protected `v0.1.0` tag and set `EXPECTED_SOURCE_COMMIT` to it. Verify both files against that commit and the release workflow before executing or installing them:
 
 ```sh
 set -eu
-for asset in afterstate-linux-amd64 haawklabs_afterstate-0.1.0.dev0-py3-none-any.whl; do
+: "${EXPECTED_SOURCE_COMMIT:?Set this to the protected v0.1.0 tag commit}"
+for asset in afterstate-linux-amd64 haawklabs_afterstate-0.1.0-py3-none-any.whl; do
   gh attestation verify "$asset" --repo haawklabs/afterstate \
     --signer-workflow haawklabs/afterstate/.github/workflows/release.yml \
-    --source-digest 48901af18545fdc536a07924c40e9782be685d0b \
+    --source-digest "$EXPECTED_SOURCE_COMMIT" \
     --source-ref refs/heads/main --deny-self-hosted-runners
 done
 chmod 700 afterstate-linux-amd64
 python3 -m venv venv
-venv/bin/python -m pip install --no-index --no-deps ./haawklabs_afterstate-0.1.0.dev0-py3-none-any.whl
+venv/bin/python -m pip install --no-index --no-deps ./haawklabs_afterstate-0.1.0-py3-none-any.whl
 ```
 
 Pass the absolute path to `afterstate-linux-amd64` when constructing `Client`. This installs the base client only; the framework guides describe their optional pinned dependencies. Use the matching core asset for a different supported architecture.
