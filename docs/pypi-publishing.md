@@ -1,6 +1,6 @@
 # PyPI publishing
 
-GitHub release downloads and PyPI publication are separate. The `Publish Python package` workflow prepares the existing `v0.1.0-dev` wheel and source archive for `haawklabs-afterstate`; it does not rebuild or rename them. Future versions require a reviewed workflow update. The import package remains `afterstate`.
+GitHub release downloads and PyPI publication are separate. The `Publish Python package` workflow prepares the stable `v0.1.0` wheel and source archive for `haawklabs-afterstate`; it does not rebuild or rename them. Future versions require a reviewed workflow update. The import package remains `afterstate`.
 
 ## One-time account setup
 
@@ -20,7 +20,7 @@ Configure the GitHub `pypi` environment to permit deployments only from `main` b
 
 ## Validation and publication
 
-Run `Publish Python package` from `main` with `publish` left false first. It checks the public prerelease, verifies that its source is an ancestor of the workflow revision, downloads the two Python distributions, and verifies their checksums and source-bound GitHub attestations. Only verified distributions are transferred to the publishing job using the artifact ID produced by that run.
+Run `Publish Python package` from `main` with `publish` left false first. It checks the public non-prerelease, verifies that its source is an ancestor of the workflow revision, downloads the two Python distributions, and verifies their checksums and source-bound GitHub attestations. Only verified distributions are transferred to the publishing job using the artifact ID produced by that run.
 
 After account setup and a successful preparation run, dispatch the workflow with `publish` true. Only the separate publishing job receives an identity token. It uses PyPI trusted publishing and produces PyPI attestations. Existing versions are not silently skipped; inspect a partial or duplicate publication before retrying.
 
