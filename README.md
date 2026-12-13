@@ -1,5 +1,11 @@
 # Afterstate
 
+[![CI](https://github.com/haawklabs/afterstate/actions/workflows/ci.yml/badge.svg)](https://github.com/haawklabs/afterstate/actions/workflows/ci.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/haawklabs/afterstate/audit.svg)](https://pkg.go.dev/github.com/haawklabs/afterstate/audit)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+
+[Documentation](docs/README.md) · [Releases](https://github.com/haawklabs/afterstate/releases) · [Contributing](CONTRIBUTING.md)
+
 Check declared environment lifecycle requirements and verify disposal between supported agent tasks.
 
 Afterstate provides a Go evaluator and owned probes for reset, resume and process-clone contracts. Its Python integrations preserve original task results while adding separate lifecycle evidence. Harbor trials and explicitly enabled serial Inspect admission hold subsequent work when disposal fails or cannot be verified. Recovery can remove validated owned resources without changing the original outcome.
@@ -103,4 +109,19 @@ make quality
 
 See [development and verification](docs/development.md), [safety and privacy](docs/security.md), [scenario coverage](docs/scenarios.md), and the [reviewed implementation plan](docs/implementation-plan.md).
 
-Licensed under Apache-2.0.
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for scoped issues, focused PRs, and validation requirements. Project responsibilities are described in [GOVERNANCE.md](GOVERNANCE.md) and [MAINTAINERS.md](MAINTAINERS.md). Report vulnerabilities through the private process in [SECURITY.md](SECURITY.md).
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).
+
+<p align="center">
+  <a href="https://github.com/haawklabs">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/media/haawklabs-logo-horizontal-reversed.svg">
+      <img src="docs/media/haawklabs-logo-horizontal-color.svg" alt="haawklabs" width="160">
+    </picture>
+  </a>
+</p>
