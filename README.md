@@ -1,10 +1,17 @@
 # Afterstate
 
+[![CI](https://github.com/haawklabs/afterstate/actions/workflows/ci.yml/badge.svg)](https://github.com/haawklabs/afterstate/actions/workflows/ci.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/haawklabs/afterstate/audit.svg)](https://pkg.go.dev/github.com/haawklabs/afterstate/audit)
+
+[Documentation](docs/README.md) · [Releases](https://github.com/haawklabs/afterstate/releases) · [Contributing](CONTRIBUTING.md)
+
 Check declared environment lifecycle requirements and verify disposal between supported agent tasks.
 
 Afterstate provides a Go evaluator and owned probes for reset, resume and process-clone contracts. Its Python integrations preserve original task results while adding separate lifecycle evidence. Harbor trials and explicitly enabled serial Inspect admission hold subsequent work when disposal fails or cannot be verified. Recovery can remove validated owned resources without changing the original outcome.
 
-**Status: initial development.** Install from source using the [quickstart](docs/quickstart.md). The Python package is marked alpha; these instructions build local artifacts and do not assume a published package or stable release. Framework support is limited to the [documented versions and local Docker configurations](docs/compatibility.md).
+**Status: initial development.** The [development prerelease](https://github.com/haawklabs/afterstate/releases/tag/v0.1.0-dev) provides Go binaries and Python artifacts. Follow [Go installation](docs/go.md), [Python integration installation](docs/python.md#install-a-verified-development-release), or build from source using the [quickstart](docs/quickstart.md). The Python package remains alpha; GitHub release downloads are separate from PyPI publication. Framework support is limited to the [documented versions and local Docker configurations](docs/compatibility.md).
+
+The core and public [`audit` library](docs/go.md) are Go. The optional [Python package](docs/python.md) integrates the separately installed core with supported Python frameworks.
 
 Start with [how it works](docs/design.md), [a runnable Inspect task](docs/inspect.md#install-and-run), or [offline Harbor trials](docs/harbor.md#runnable-offline-example). Review [adoption safety](docs/adoption-safety.md) before integrating your own workloads.
 
@@ -72,15 +79,13 @@ Stateful orchestration and probes currently require Linux amd64 or arm64. Offlin
 
 ## Security and verification
 
-The default Docker runner operates only on containers and volumes it creates, and Afterstate sends no telemetry ([safety and privacy](docs/security.md)). Published software release assets carry build provenance attestations that can be checked with `gh attestation verify` ([RELEASING.md](https://github.com/haawklabs/afterstate/blob/main/RELEASING.md)). Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
+The default Docker runner operates only on containers and volumes it creates, and Afterstate sends no telemetry ([safety and privacy](docs/security.md)). Software files listed in the release `SHA256SUMS` file carry build provenance attestations that can be checked with `gh attestation verify` ([RELEASING.md](https://github.com/haawklabs/afterstate/blob/main/RELEASING.md)). Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 
 ## Limits
 
 Afterstate checks declared evidence and manages disposal only within its supported owned lifecycle. It is not a general cleanup service, tenant-isolation certificate, entropy estimator or remote-attestation system. Probe results cover owned fixtures in a specified scope. A destination-state pass does not prove disposal of every source backing object. Different random samples do not prove independent streams. Guest randomness does not establish how a separate inference service samples model responses.
 
 Executable adapters are trusted code. Framework compatibility is limited to the tested configurations listed above; cloud-provider integrations remain unverified. Existing Docker conformance tests, Firecracker checks and checkpoint-randomness research are relevant prior art. The contribution here is a reusable, explicit contract and additional probe coverage, not a claim that the failure mechanisms are new.
-
-See the [delivery plan](docs/delivery-plan.md) for issue scope and review order.
 
 The [lab challenge matrix](docs/lab-challenges.md) maps reported lifecycle problems to required reproductions, expected verdicts and remaining limits.
 
@@ -101,6 +106,21 @@ make integration
 make quality
 ```
 
-See [development and verification](docs/development.md), [safety and privacy](docs/security.md), [scenario coverage](docs/scenarios.md), and the [reviewed implementation plan](docs/implementation-plan.md).
+See [development and verification](docs/development.md), [safety and privacy](docs/security.md), [scenario coverage](docs/scenarios.md), and the [evidence reference](docs/evidence-reference.md).
 
-Licensed under Apache-2.0.
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for scoped issues, focused PRs, and validation requirements. Project responsibilities are described in [GOVERNANCE.md](GOVERNANCE.md) and [MAINTAINERS.md](MAINTAINERS.md). Report vulnerabilities through the private process in [SECURITY.md](SECURITY.md).
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).
+
+<p align="center">
+  <a href="https://github.com/haawklabs">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/media/haawklabs-logo-horizontal-reversed.svg">
+      <img src="docs/media/haawklabs-logo-horizontal-color.svg" alt="haawklabs" width="160">
+    </picture>
+  </a>
+</p>

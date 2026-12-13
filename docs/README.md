@@ -19,7 +19,7 @@ Afterstate checks declared lifecycle requirements. Its Harbor wrapper and explic
 | Inspect evaluation | [Inspect guide](inspect.md) | Original task logs, separate solver-boundary audit, optional serial disposal admission |
 | Harbor evaluation | [Harbor guide](harbor.md) | Original trial results and serial disposal admission |
 | Python evidence producer | [Python client](python.md) | Validated reports from a separately installed core executable |
-| Go evidence producer | [Reference map](reference.md) | Offline contract evaluation and a separate scoped boundary API |
+| Go evidence producer | [Go library and CLI](go.md) | Offline contract evaluation and a separate scoped boundary API |
 | Provider integration | [Adapter protocol](adapter-protocol.md) | Explicit ownership, lifecycle completion and reconciliation obligations |
 | Operations tooling | [Live state and recovery](live-admission.md) | Read-only snapshots, fixed-label metrics, targeted verification and recovery |
 
@@ -28,7 +28,6 @@ Check the [compatibility matrix](compatibility.md) before integrating. The insta
 ## Understand the evidence
 
 - [Local adoption pilot](adoption-pilot.md) reports matched task correctness, measured overhead and interruption recovery for the installed integrations.
-
 - [Scenario coverage](scenarios.md) and [lab challenges](lab-challenges.md) explain what each control is meant to establish.
 - [Installed Inspect validation](inspect-validation.md) and [platform validation](platform-validation.md) describe actual framework tests and their limitations.
 - [Inspect timing methodology](inspect-overhead.md) separates baseline, audit-only and enforced disposal measurements.

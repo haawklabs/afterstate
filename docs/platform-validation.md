@@ -64,7 +64,7 @@ The required samples exercise retained state, sequential sample recreation under
 
 Each evidence document must match the current sample's trusted private binding. Whole-document substitution is rejected. Pre-score diagnostics keep cleanup pending; final reports require verified disposal. Unusable transition evidence prevents scoring, while a later cleanup failure preserves the original score and marks the infrastructure result unusable.
 
-Inspect can report overall evaluation success while individual samples failed. It can also log a cleanup callback exception as a warning. This runner checks individual samples, scorer invocations and its cleanup ledger, rather than inferring success from the evaluation summary. These controlled fixtures do not establish arbitrary task correctness, full evaluation cancellation or private lab compatibility. See the [phase plan](workflow-plan.md).
+Inspect can report overall evaluation success while individual samples failed. It can also log a cleanup callback exception as a warning. This runner checks individual samples, scorer invocations and its cleanup ledger, rather than inferring success from the evaluation summary. These controlled fixtures do not establish arbitrary task correctness, full evaluation cancellation or private lab compatibility. See the [lifecycle design](design.md) and the separate [application-state contract](application-state.md).
 
 The sequential recreation check retains the full probe diagnostic separately. A removed SysV identifier can remain inconclusive because its identity cannot be recovered after disposal. The six-file positive contract does not turn that uncertainty into a broad removal claim.
 

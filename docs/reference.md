@@ -21,6 +21,8 @@ The internal gate is not a public scheduler protocol. Its private implementation
 
 ## Contracts and results
 
+The [evidence reference](evidence-reference.md) explains the reset/resume truth table, phase requirements, and clone interpretation limits.
+
 - [Versioned schema](../schemas/afterstate-v1.schema.json) defines the machine-readable evidence and report structures.
 - [Profiles](../profiles) contain explicit lifecycle expectations; [synthetic evidence](../examples/evidence) illustrates evaluator inputs.
 - [Application-state contract](application-state.md) is separate from OS lifecycle evidence.
