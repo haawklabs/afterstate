@@ -3,13 +3,13 @@
 [![CI](https://github.com/haawklabs/afterstate/actions/workflows/ci.yml/badge.svg)](https://github.com/haawklabs/afterstate/actions/workflows/ci.yml)
 [![Go Reference](https://pkg.go.dev/badge/github.com/haawklabs/afterstate/audit.svg)](https://pkg.go.dev/github.com/haawklabs/afterstate/audit)
 
-[Documentation](docs/README.md) · [Releases](https://github.com/haawklabs/afterstate/releases) · [Contributing](CONTRIBUTING.md)
+[Documentation](docs/README.md) · [Releases](https://github.com/haawklabs/afterstate/releases) · [PyPI](https://pypi.org/project/haawklabs-afterstate/) · [Contributing](CONTRIBUTING.md)
 
 Check declared environment lifecycle requirements and verify disposal between supported agent tasks.
 
 Afterstate provides a Go evaluator and owned probes for reset, resume and process-clone contracts. Its Python integrations preserve original task results while adding separate lifecycle evidence. Harbor trials and explicitly enabled serial Inspect admission hold subsequent work when disposal fails or cannot be verified. Recovery can remove validated owned resources without changing the original outcome.
 
-**Release: v0.1.0.** The [stable release](https://github.com/haawklabs/afterstate/releases/tag/v0.1.0) provides Go binaries and Python artifacts. Follow [Go installation](docs/go.md), [Python installation](docs/python.md#install-a-verified-release), or build from source using the [quickstart](docs/quickstart.md). Framework support is limited to the [documented versions and local Docker configurations](docs/compatibility.md).
+**Release: v0.1.0.** The [stable release](https://github.com/haawklabs/afterstate/releases/tag/v0.1.0) provides Go binaries and Python artifacts. Follow [Go installation](docs/go.md), [Python installation](docs/python.md#install-from-pypi), or the runnable [quickstart](docs/quickstart.md). Framework support is limited to the [documented versions and local Docker configurations](docs/compatibility.md).
 
 The core and public [`audit` library](docs/go.md) are Go. The optional [Python package](docs/python.md) integrates the separately installed core with supported Python frameworks.
 
