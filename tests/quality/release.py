@@ -12,7 +12,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-from builds import build
+from builds import build, build_environment
 
 ROOT = Path(__file__).resolve().parents[2]
 TARGETS = [
@@ -43,7 +43,14 @@ REQUIRED = {
 
 def command(*args):
     return (
-        subprocess.run(args, cwd=ROOT, capture_output=True, check=True, timeout=60)
+        subprocess.run(
+            args,
+            cwd=ROOT,
+            env=build_environment() if args[0] == "go" else None,
+            capture_output=True,
+            check=True,
+            timeout=60,
+        )
         .stdout.decode()
         .strip()
     )
@@ -51,6 +58,25 @@ def command(*args):
 
 def api(path):
     return json.loads(command("gh", "api", path))
+
+
+def third_party_notices():
+    """Check notices against the actual build dependencies' license texts."""
+    notice = (ROOT / "THIRD_PARTY_NOTICES.txt").read_text()
+    goroot = Path(command("go", "env", "GOROOT"))
+    module = json.loads(command("go", "list", "-m", "-json", "golang.org/x/sys"))
+    licenses = [
+        goroot / "LICENSE",
+        goroot / "src/vendor/golang.org/x/net/LICENSE",
+        Path(module["Dir"]) / "LICENSE",
+    ]
+    for path in licenses:
+        license_text = path.read_text().strip()
+        if not license_text or license_text not in notice:
+            raise ValueError(
+                "binary dependency notices require review for this toolchain or module"
+            )
+    return notice
 
 
 def protected_tag(tag, rulesets):
@@ -175,6 +201,7 @@ def main():
     )
     (output / "VERSION").write_text(version + "\n")
     (output / "LICENSE").write_bytes((ROOT / "LICENSE").read_bytes())
+    (output / "THIRD_PARTY_NOTICES.txt").write_text(third_party_notices())
     manifest = {
         "source_commit": revision,
         "version": version,

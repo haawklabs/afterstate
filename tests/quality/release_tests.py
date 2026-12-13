@@ -1,14 +1,74 @@
 """Offline release-gate fixtures, independent of a GitHub token."""
 
 import copy
+import json
+import os
+import subprocess
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
+import builds
 import release
 from release import protected_tag, trusted_run
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_build_ignores_persisted_go_settings(self):
+        with tempfile.TemporaryDirectory() as directory:
+            config = Path(directory) / "goenv"
+            config.write_text("GOFLAGS=-tags=review_probe\nGOEXPERIMENT=boringcrypto\n")
+            run = subprocess.run
+            with patch.dict(os.environ, {"GOENV": str(config)}):
+                with patch.object(builds.subprocess, "run") as mocked:
+                    builds.build(
+                        "go", Path(directory), Path(directory) / "binary", ("linux", "amd64")
+                    )
+                    environment = mocked.call_args.kwargs["env"]
+                result = run(
+                    ["go", "env", "GOFLAGS", "GOEXPERIMENT"],
+                    env=environment,
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                    timeout=30,
+                )
+            self.assertEqual(result.stdout.strip(), "")
+
+    def test_notices_match_actual_dependency_licenses(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            goroot = root / "go"
+            module = root / "module"
+            licenses = [
+                goroot / "LICENSE",
+                goroot / "src/vendor/golang.org/x/net/LICENSE",
+                module / "LICENSE",
+            ]
+            for path in licenses:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("Reviewed license text\n")
+            notice = root / "THIRD_PARTY_NOTICES.txt"
+            notice.write_text("Components\nReviewed license text\n")
+
+            def command(*args):
+                if args == ("go", "env", "GOROOT"):
+                    return str(goroot)
+                self.assertEqual(args, ("go", "list", "-m", "-json", "golang.org/x/sys"))
+                return json.dumps({"Dir": str(module)})
+
+            with patch.object(release, "ROOT", root), patch.object(release, "command", command):
+                self.assertEqual(release.third_party_notices(), notice.read_text())
+                for path in licenses:
+                    path.write_text("New required notice\n")
+                    with self.assertRaises(ValueError):
+                        release.third_party_notices()
+                    path.write_text("Reviewed license text\n")
+                notice.write_text("Components only\n")
+                with self.assertRaises(ValueError):
+                    release.third_party_notices()
+
     def test_tag_ruleset_enforcement(self):
         valid = {
             "target": "tag",

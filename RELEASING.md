@@ -1,5 +1,7 @@
 # Releasing and verifying releases
 
+Binary release assets include `LICENSE` and `THIRD_PARTY_NOTICES.txt`, both covered by `SHA256SUMS`. Preserve both when redistributing a binary. The release builder checks the notice against the Go toolchain and `golang.org/x/sys` license texts and records their versions in `build-inputs.json`. Optional Python environments have separate upstream notices; see [dependency risk review](docs/dependency-review.md).
+
 ## What a release contains
 
 The [release workflow](.github/workflows/release.yml) is started manually with an existing tag that points at the current `main` revision. It verifies the tag and the required CI result for that revision, then rebuilds from the clean source revision:

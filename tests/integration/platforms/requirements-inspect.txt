@@ -1,2 +1,2 @@
 inspect-ai==0.3.297
-soupsieve>=4.0
+soupsieve>=4.1.4

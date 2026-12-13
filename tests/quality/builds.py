@@ -11,18 +11,25 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def build(go, source, output, target, cache=None):
+def build_environment():
     environment = os.environ.copy()
     environment.update(
         {
             "CGO_ENABLED": "0",
             "GOTOOLCHAIN": "local",
-            "GOOS": target[0],
-            "GOARCH": target[1],
             "GOAMD64": "v1",
             "GOARM64": "v8.0",
+            "GOENV": "off",
+            "GOEXPERIMENT": "",
+            "GOFLAGS": "",
         }
     )
+    return environment
+
+
+def build(go, source, output, target, cache=None):
+    environment = build_environment()
+    environment.update({"GOOS": target[0], "GOARCH": target[1]})
     if cache:
         environment["GOCACHE"] = str(cache)
     subprocess.run(

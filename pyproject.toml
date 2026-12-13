@@ -19,7 +19,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-inspect = ["inspect-ai==0.3.297", "soupsieve>=4.0"]
+inspect = ["inspect-ai==0.3.297", "soupsieve>=4.1.4"]
 harbor = ["harbor==0.28.0; python_version >= '3.12'"]
 
 [project.urls]
