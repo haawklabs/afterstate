@@ -123,6 +123,31 @@ class Agent(BaseAgent):
                 root = Path(directory)
                 source = root / "payload"
                 source.write_text("contents")
+                for operation, error in (
+                    (
+                        lambda: environment.upload_file(root / "missing", "/tmp/target"),
+                        RuntimeFailure,
+                    ),
+                    (
+                        lambda: environment.upload_dir(root / "missing", "/tmp/target"),
+                        RuntimeFailure,
+                    ),
+                    (
+                        lambda: environment.download_file("/tmp/missing", root / "missing"),
+                        FileNotFoundError,
+                    ),
+                    (
+                        lambda: environment.download_dir("/tmp/missing", root / "missing"),
+                        FileNotFoundError,
+                    ),
+                ):
+                    try:
+                        await operation()
+                    except error:
+                        pass
+                    else:
+                        raise AssertionError("missing transfer source was accepted")
+                    assert (await environment.exec("printf ready")).stdout == "ready"
                 await environment.upload_file(source, "/tmp/renamed")
                 await environment.download_file("/tmp/renamed", root / "returned")
                 assert (root / "returned").read_text() == "contents"
