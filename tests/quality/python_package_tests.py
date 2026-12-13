@@ -22,6 +22,7 @@ from pathlib import Path
 
 HARBOR_REQUIREMENT = "harbor==0.28.0; (python_version >= '3.12') and extra == 'harbor'"
 INSPECT_REQUIREMENT = "inspect-ai==0.3.297; extra == 'inspect'"
+SELECTOR_REQUIREMENT = "soupsieve>=4.0; extra == 'inspect'"
 
 FIXTURE = r"""
 import json, os, sys, time
@@ -98,9 +99,9 @@ def inspect_wheel(wheel):
             raise AssertionError("incorrect distribution identity")
         if (
             sorted(metadata.get_all("Requires-Dist") or [])
-            != sorted([INSPECT_REQUIREMENT, HARBOR_REQUIREMENT])
+            != sorted([INSPECT_REQUIREMENT, HARBOR_REQUIREMENT, SELECTOR_REQUIREMENT])
             or sorted(metadata.get_all("Provides-Extra") or []) != ["harbor", "inspect"]
-            or metadata["Requires-Python"] != ">=3.11"
+            or metadata["Requires-Python"] != ">=3.11.5"
         ):
             raise AssertionError("unexpected base runtime dependency")
         if metadata["License-Expression"] != "Apache-2.0":
@@ -166,7 +167,9 @@ class InstalledClientTests(unittest.TestCase):
         assert location.is_relative_to(Path(sys.prefix).resolve())
         assert not location.is_relative_to(Path.cwd())
         assert not any(name.startswith("inspect_ai") for name in sys.modules)
-        assert sorted(distribution.requires) == sorted([INSPECT_REQUIREMENT, HARBOR_REQUIREMENT])
+        assert sorted(distribution.requires) == sorted(
+            [INSPECT_REQUIREMENT, HARBOR_REQUIREMENT, SELECTOR_REQUIREMENT]
+        )
         import afterstate.inspect
 
         assert "inspect_ai" not in sys.modules
@@ -521,10 +524,20 @@ def artifacts(options):
             raise AssertionError("wheel and source-distribution contents disagree")
         for name, artifact in (("wheel", wheel), ("sdist", from_sdist[0])):
             environment = root / f"env-{name}"
-            venv.EnvBuilder(with_pip=True).create(environment)
+            venv.EnvBuilder(with_pip=False).create(environment)
             interpreter = environment / "bin/python"
             execute(
-                [str(interpreter), "-m", "pip", "install", "--no-index", "--no-deps", str(artifact)]
+                [
+                    options.build_python,
+                    "-m",
+                    "pip",
+                    "--python",
+                    str(interpreter),
+                    "install",
+                    "--no-index",
+                    "--no-deps",
+                    str(artifact),
+                ]
             )
             consumer = root / f"consumer-{name}"
             consumer.mkdir()
