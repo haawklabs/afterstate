@@ -35,7 +35,12 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install pinned package build tools
-        run: python -m pip install build==1.6.1 hatchling==1.33.0
+        run: |
+          python -m pip install --only-binary=:all: --require-hashes -r tests/dependencies/bootstrap.txt
+          python tests/quality/dependency_exports.py --output dist/dependencies
+          python tests/quality/dependency_audit.py --lock uv.lock --output dist/dependency-audits/lock.json
+          python tests/quality/dependency_environment.py --environment "$RUNNER_TEMP/build-venv" --requirements dist/dependencies/build.txt --report dist/dependency-audits/build.json
+          echo "$RUNNER_TEMP/build-venv/bin" >> "$GITHUB_PATH"
       - name: Verify protected source and required CI, then rebuild
         env:
           GH_TOKEN: ${{ github.token }}
@@ -58,3 +63,10 @@ jobs:
             release_flags+=(--prerelease)
           fi
           gh release create "$RELEASE_TAG" dist/release/* --verify-tag --title "$RELEASE_TAG" --generate-notes --latest=false "${release_flags[@]}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: release-dependency-audit
+          path: dist/dependency-audits/
+          if-no-files-found: error
+          retention-days: 7

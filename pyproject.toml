@@ -7,7 +7,7 @@ name = "haawklabs-afterstate"
 version = "0.1.0.dev0"
 description = "Validate supplied lifecycle evidence with the Afterstate core"
 readme = "docs/python.md"
-requires-python = ">=3.11"
+requires-python = ">=3.11.5"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 dependencies = []
@@ -19,13 +19,24 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-inspect = ["inspect-ai==0.3.297"]
+inspect = ["inspect-ai==0.3.297", "soupsieve>=4.0"]
 harbor = ["harbor==0.28.0; python_version >= '3.12'"]
 
 [project.urls]
 Repository = "https://github.com/haawklabs/afterstate"
 Documentation = "https://github.com/haawklabs/afterstate/blob/main/docs/python.md"
 Issues = "https://github.com/haawklabs/afterstate/issues"
+
+[dependency-groups]
+installer = ["pip==26.3.1"]
+bootstrap = [{include-group = "installer"}, "uv==0.13.15"]
+build = [{include-group = "installer"}, "build==1.6.1", "hatchling==1.33.0"]
+quality = [
+    {include-group = "bootstrap"},
+    {include-group = "build"},
+    "jsonschema==4.26.0",
+    "ruff==0.17.7",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["python/src/afterstate"]
