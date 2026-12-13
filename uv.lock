@@ -1177,7 +1177,7 @@ quality = [
 requires-dist = [
     { name = "harbor", marker = "python_full_version >= '3.12' and extra == 'harbor'", specifier = "==0.28.0" },
     { name = "inspect-ai", marker = "extra == 'inspect'", specifier = "==0.3.297" },
-    { name = "soupsieve", marker = "extra == 'inspect'", specifier = ">=4.0" },
+    { name = "soupsieve", marker = "extra == 'inspect'", specifier = ">=4.1.4" },
 ]
 provides-extras = ["inspect", "harbor"]
 
