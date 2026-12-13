@@ -26,23 +26,23 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: Verify published development artifacts
+      - name: Verify published stable artifacts
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          source_commit=$(gh api repos/haawklabs/afterstate/git/ref/tags/v0.1.0-dev --jq 'select(.object.type == "commit") | .object.sha')
+          source_commit=$(gh api repos/haawklabs/afterstate/git/ref/tags/v0.1.0 --jq 'select(.object.type == "commit") | .object.sha')
           [[ "$source_commit" =~ ^[0-9a-f]{40}$ ]]
           git merge-base --is-ancestor "$source_commit" HEAD
-          gh release view v0.1.0-dev --repo haawklabs/afterstate --json isDraft,isPrerelease --jq 'select(.isDraft == false and .isPrerelease == true)' > release.json
+          gh release view v0.1.0 --repo haawklabs/afterstate --json isDraft,isPrerelease --jq 'select(.isDraft == false and .isPrerelease == false)' > release.json
           test -s release.json
           mkdir verified dist
-          gh release download v0.1.0-dev --repo haawklabs/afterstate --dir verified \
-            --pattern haawklabs_afterstate-0.1.0.dev0-py3-none-any.whl \
-            --pattern haawklabs_afterstate-0.1.0.dev0.tar.gz --pattern SHA256SUMS
+          gh release download v0.1.0 --repo haawklabs/afterstate --dir verified \
+            --pattern haawklabs_afterstate-0.1.0-py3-none-any.whl \
+            --pattern haawklabs_afterstate-0.1.0.tar.gz --pattern SHA256SUMS
           (cd verified && sha256sum --check --ignore-missing SHA256SUMS)
-          for asset in haawklabs_afterstate-0.1.0.dev0-py3-none-any.whl haawklabs_afterstate-0.1.0.dev0.tar.gz; do
+          for asset in haawklabs_afterstate-0.1.0-py3-none-any.whl haawklabs_afterstate-0.1.0.tar.gz; do
             gh attestation verify "verified/$asset" --repo haawklabs/afterstate \
               --signer-workflow haawklabs/afterstate/.github/workflows/release.yml \
               --source-digest "$source_commit" --source-ref refs/heads/main --deny-self-hosted-runners
