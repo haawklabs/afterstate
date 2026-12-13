@@ -12,12 +12,12 @@ The maintainer aims to acknowledge reports within two working days, but response
 
 ## Supported versions
 
-The project is in initial development. Security fixes target the current `main` branch and the latest development prerelease. Earlier revisions have no backport commitment. This is not a long-term support policy.
+Security fixes target the current `main` branch and the latest stable release. Earlier releases and development prereleases have no backport commitment. This is not a long-term support policy.
 
 | Version | Supported |
 | --- | --- |
 | `main` | Yes |
-| Latest development prerelease | Yes |
+| Latest stable release | Yes |
 | Earlier revisions | No |
 
 ## Scope

@@ -11,7 +11,7 @@ import (
 )
 
 const Version = "afterstate/v1"
-const ToolVersion = "0.1.0-dev"
+const ToolVersion = "0.1.0"
 
 // ErrInvalid is intentionally independent of caller data and safe to display.
 var ErrInvalid = errors.New("invalid afterstate evidence")
