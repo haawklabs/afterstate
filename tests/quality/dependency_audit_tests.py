@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 from urllib.error import URLError
 
-from dependency_audit import audit, inventory, validate_response
+from dependency_audit import audit, inventory, locked_inventory, validate_response
 
 
 class AuditTests(unittest.TestCase):
@@ -77,6 +77,38 @@ class AuditTests(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         audit("python", requirements, output)
                 self.assertEqual(json.loads(output.read_text())["status"], "incomplete")
+
+    def test_lock_keeps_versions_from_other_marker_branches(self):
+        source = {"registry": "https://pypi.org/simple"}
+        lock = {
+            "package": [
+                {"name": "haawklabs-afterstate", "source": {"editable": "."}},
+                {
+                    "name": "Example",
+                    "version": "1.0",
+                    "source": source,
+                    "resolution-markers": ["python_full_version < '3.12'"],
+                },
+                {
+                    "name": "Example",
+                    "version": "2.0",
+                    "source": source,
+                    "resolution-markers": ["python_full_version >= '3.12'"],
+                },
+            ]
+        }
+        packages = locked_inventory(lock)
+        self.assertEqual(
+            packages, [{"name": "example", "version": "1.0"}, {"name": "example", "version": "2.0"}]
+        )
+        self.assertEqual(
+            validate_response({"results": [{"vulns": [{"id": "fixture-advisory"}]}, {}]}, packages),
+            [{"name": "example", "version": "1.0", "id": "fixture-advisory"}],
+        )
+        for replacement in ({"git": "https://example.invalid/package"}, {"editable": "../package"}):
+            lock["package"][1]["source"] = replacement
+            with self.assertRaises(ValueError):
+                locked_inventory(lock)
 
     def test_inventory_normalization_and_duplicates(self):
         with patch("dependency_audit.subprocess.run") as run:

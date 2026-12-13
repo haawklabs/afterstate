@@ -1,4 +1,4 @@
-"""Audit an installed Python inventory against OSV, rejecting incomplete responses."""
+"""Audit installed inventories and universal locks, rejecting incomplete OSV responses."""
 
 import argparse
 import datetime
@@ -8,6 +8,7 @@ import platform
 import re
 import subprocess
 import sys
+import tomllib
 import urllib.request
 from pathlib import Path
 
@@ -63,8 +64,7 @@ def validate_response(response, packages):
     return findings
 
 
-def audit(python, requirements, output):
-    packages = inventory(python)
+def audit_packages(packages, output, metadata):
     # Only this project's local distribution is excluded from the PyPI lookup.
     queried = [p for p in packages if p["name"] != "haawklabs-afterstate"]
     if not queried:
@@ -72,18 +72,14 @@ def audit(python, requirements, output):
     report = {
         "status": "incomplete",
         "checked_at": datetime.datetime.now(datetime.UTC).isoformat(),
-        "platform": platform.system(),
         "inventory": packages,
         "inventory_sha256": hashlib.sha256(
             json.dumps(packages, sort_keys=True).encode()
         ).hexdigest(),
-        "requirements_sha256": hashlib.sha256(Path(requirements).read_bytes()).hexdigest(),
         "queried_count": len(queried),
         "findings": [],
     }
-    report["python"] = subprocess.run(
-        [str(python), "--version"], check=True, capture_output=True, text=True, timeout=30
-    ).stdout.strip()
+    report.update(metadata)
     try:
         for start in range(0, len(queried), 100):
             batch = queried[start : start + 100]
@@ -114,14 +110,61 @@ def audit(python, requirements, output):
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(report, indent=2) + "\n")
     if report["status"] != "clean":
-        raise ValueError("installed dependencies have known advisories; see audit report")
+        raise ValueError("dependencies have known advisories; see audit report")
     return report
+
+
+def audit(python, requirements, output):
+    metadata = {
+        "scope": "installed",
+        "platform": platform.system(),
+        "requirements_sha256": hashlib.sha256(Path(requirements).read_bytes()).hexdigest(),
+        "python": subprocess.run(
+            [str(python), "--version"], check=True, capture_output=True, text=True, timeout=30
+        ).stdout.strip(),
+    }
+    return audit_packages(inventory(python), output, metadata)
+
+
+def locked_inventory(lock):
+    packages = set()
+    for item in lock["package"]:
+        if item["name"] == "haawklabs-afterstate" and item["source"] == {"editable": "."}:
+            continue
+        if (
+            item["source"] != {"registry": "https://pypi.org/simple"}
+            or item["name"] == "haawklabs-afterstate"
+        ):
+            raise ValueError("lock contains an unsupported package source")
+        name, version = item["name"], item["version"]
+        if not isinstance(name, str) or not name or not isinstance(version, str) or not version:
+            raise ValueError("invalid locked package identity")
+        packages.add((re.sub(r"[-_.]+", "-", name).lower(), version))
+    if not packages:
+        raise ValueError("empty third-party lock inventory")
+    return [{"name": name, "version": version} for name, version in sorted(packages)]
+
+
+def audit_lock(path, output):
+    content = Path(path).read_bytes()
+    lock = tomllib.loads(content.decode())
+    metadata = {
+        "scope": "locked",
+        "requires_python": lock["requires-python"],
+        "lock_sha256": hashlib.sha256(content).hexdigest(),
+    }
+    return audit_packages(locked_inventory(lock), output, metadata)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--python", default=sys.executable)
-    parser.add_argument("--requirements", required=True, type=Path)
+    inputs = parser.add_mutually_exclusive_group(required=True)
+    inputs.add_argument("--requirements", type=Path)
+    inputs.add_argument("--lock", type=Path)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
-    audit(args.python, args.requirements, args.output)
+    if args.lock:
+        audit_lock(args.lock, args.output)
+    else:
+        audit(args.python, args.requirements, args.output)
