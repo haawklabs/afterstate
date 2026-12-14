@@ -3,7 +3,7 @@
 [![CI](https://github.com/haawklabs/afterstate/actions/workflows/ci.yml/badge.svg)](https://github.com/haawklabs/afterstate/actions/workflows/ci.yml)
 [![Go Reference](https://pkg.go.dev/badge/github.com/haawklabs/afterstate/audit.svg)](https://pkg.go.dev/github.com/haawklabs/afterstate/audit)
 
-[Documentation](docs/README.md) · [Releases](https://github.com/haawklabs/afterstate/releases) · [PyPI](https://pypi.org/project/haawklabs-afterstate/) · [Contributing](CONTRIBUTING.md)
+[Documentation](https://docs.haawklabs.com/afterstate/overview/) ([source](docs/README.md)) · [Releases](https://github.com/haawklabs/afterstate/releases) · [PyPI](https://pypi.org/project/haawklabs-afterstate/) · [Contributing](CONTRIBUTING.md)
 
 Check declared environment lifecycle requirements and verify disposal between supported agent tasks.
 

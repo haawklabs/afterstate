@@ -1,0 +1,40 @@
+# Pages published on docs.haawklabs.com/afterstate/, in sidebar order. Pages not listed stay on GitHub only.
+# The site rewrites links between listed pages; links to anything else go to GitHub.
+title: Afterstate
+description: Lifecycle checks for AI agent evaluations.
+sections:
+  - title: Get started
+    pages:
+      - { path: README.md, slug: overview, title: What is Afterstate }
+      - { path: quickstart.md, slug: quickstart }
+      - { path: design.md, slug: how-it-works }
+      - { path: walkthrough.md, slug: walkthrough }
+  - title: Integrate
+    pages:
+      - { path: compatibility.md, slug: compatibility }
+      - { path: inspect.md, slug: inspect }
+      - { path: harbor.md, slug: harbor }
+      - { path: python.md, slug: python }
+      - { path: go.md, slug: go }
+      - { path: adapter-protocol.md, slug: adapter-protocol }
+      - { path: live-admission.md, slug: live-admission }
+  - title: Operate safely
+    pages:
+      - { path: adoption-safety.md, slug: adoption-safety }
+      - { path: crash-recovery.md, slug: crash-recovery }
+      - { path: security.md, slug: security }
+      - { path: troubleshooting.md, slug: troubleshooting }
+  - title: Evidence
+    pages:
+      - { path: adoption-pilot.md, slug: evidence/adoption-pilot }
+      - { path: scenarios.md, slug: evidence/scenarios }
+      - { path: lab-challenges.md, slug: evidence/lab-challenges }
+      - { path: inspect-validation.md, slug: evidence/inspect-validation }
+      - { path: platform-validation.md, slug: evidence/platform-validation }
+      - { path: inspect-overhead.md, slug: evidence/inspect-overhead }
+      - { path: application-state.md, slug: evidence/application-state }
+      - { path: dependency-review.md, slug: evidence/dependency-review }
+  - title: Reference
+    pages:
+      - { path: reference.md, slug: reference }
+      - { path: evidence-reference.md, slug: evidence-reference }
