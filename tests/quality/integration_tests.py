@@ -112,6 +112,15 @@ raise SystemExit(0)
             self.assertEqual(json.loads(result.stdout), {"suite": "docker", "status": "error"})
             self.assertEqual(result.stderr, b"")
             self.assertNotIn(missing.encode(), result.stdout)
+            traced = subprocess.run(
+                [*result.args, "--progress"], capture_output=True, timeout=10, check=False
+            )
+            self.assertEqual(traced.returncode, result.returncode)
+            self.assertEqual(traced.stdout, result.stdout)
+            self.assertEqual(
+                traced.stderr,
+                b"Running noop/reset-all\nFinal recovery after 0 completed scenarios\n",
+            )
 
 
 if __name__ == "__main__":

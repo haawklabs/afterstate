@@ -143,7 +143,18 @@ def cancellation(binary, work):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--binary", type=Path, required=True)
+    parser.add_argument("--progress", action="store_true")
     args = parser.parse_args()
+
+    def progress(message):
+        if not args.progress:
+            return
+        # A closed log pipe must never prevent journal recovery.
+        try:
+            os.write(2, (message + "\n").encode("ascii"))
+        except OSError:
+            pass
+
     binary = args.binary.resolve()
     executed = []
     root = Path(tempfile.mkdtemp(prefix="afterstate-integration-"))
@@ -158,6 +169,7 @@ def main():
             ("recreate", "recreate-all", (0, 11, 0)),
         ]
         for index, (mode, profile, expected) in enumerate(cases):
+            progress(f"Running {mode}/{profile}")
             audit(
                 binary, root / str(index), mode, ROOT / "profiles" / (profile + ".json"), expected
             )
@@ -166,8 +178,10 @@ def main():
         contract["rules"].append({"probe": "persistent_file", "expectation": "retain"})
         profile = root / "persistent.json"
         profile.write_text(json.dumps(contract))
+        progress("Running persistent-volume")
         audit(binary, root / "persistent", "recreate", profile, (0, 12, 0), True)
         executed.append("persistent-volume")
+        progress("Running concurrent-sessions")
         with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
             futures = [
                 pool.submit(
@@ -183,9 +197,11 @@ def main():
             for future in futures:
                 future.result()
         executed.append("concurrent-sessions")
+        progress("Running cancellation-recovery")
         cancellation(binary, root / "cancelled")
         executed.append("cancellation-recovery")
     finally:
+        progress(f"Final recovery after {len(executed)} completed scenarios")
         for journal in root.glob("*/journal.json"):
             result = subprocess.run(
                 [str(binary), "recover", "--disposable", "--workdir", str(journal.parent)],
