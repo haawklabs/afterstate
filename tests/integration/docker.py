@@ -140,18 +140,21 @@ def cancellation(binary, work):
                 raise AssertionError("cancelled run recovery failed")
 
 
-def progress(message):
-    # A closed log pipe must never prevent journal recovery.
-    try:
-        os.write(2, (message + "\n").encode("ascii"))
-    except OSError:
-        pass
-
-
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--binary", type=Path, required=True)
+    parser.add_argument("--progress", action="store_true")
     args = parser.parse_args()
+
+    def progress(message):
+        if not args.progress:
+            return
+        # A closed log pipe must never prevent journal recovery.
+        try:
+            os.write(2, (message + "\n").encode("ascii"))
+        except OSError:
+            pass
+
     binary = args.binary.resolve()
     executed = []
     root = Path(tempfile.mkdtemp(prefix="afterstate-integration-"))

@@ -115,7 +115,7 @@ jobs:
       - name: Build guest binary
         run: make build
       - name: Required lifecycle controls
-        run: python3 tests/integration/docker.py --binary dist/afterstate > dist/docker-report.json
+        run: python3 tests/integration/docker.py --progress --binary dist/afterstate > dist/docker-report.json
       - name: Required application record controls
         run: |
           python3 tests/quality/application_tests.py --binary dist/afterstate
