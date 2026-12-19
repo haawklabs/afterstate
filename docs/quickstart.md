@@ -21,6 +21,37 @@ This evaluates committed synthetic evidence. It exercises the evaluator and outp
 
 A pass applies to the declared contract. It is not an admission permit or a certificate of tenant isolation. See [how it works](design.md).
 
+### See a failed reset
+
+The sample requires the reset to remove the `tmp_visible` marker. To simulate a surviving marker, run this Python 3 snippet in the directory containing `reset-clean.json`. It checks the original first, then changes only the observed marker state in a temporary copy.
+
+```python
+import json
+import subprocess
+import tempfile
+from pathlib import Path
+
+evaluate = ["afterstate", "evaluate", "--input"]
+clean = Path("reset-clean.json")
+subprocess.run([*evaluate, clean], check=True)
+
+evidence = json.loads(clean.read_text(encoding="utf-8"))
+evidence["observed"]["observations"][0]["state"] = "matching"
+with tempfile.TemporaryDirectory() as directory:
+    copy = Path(directory) / "reset-failed.json"
+    copy.write_text(json.dumps(evidence), encoding="utf-8")
+    result = subprocess.run([*evaluate, copy])
+
+if result.returncode == 0:
+    raise SystemExit("Expected the modified evidence to fail")
+if result.returncode != 1:
+    raise SystemExit(result.returncode)
+```
+
+The first evaluation exits 0. The second exits 1 and reports `"status": "fail"` with reason `owned_object_survives` in `findings`. Look for the `tmp_visible` probe. Its `remove` rule requires an absent marker, but the observation still matches the prepared marker.
+
+The snippet succeeds only for that pair of exit codes. An unexpected pass fails the check, and codes 2 and 3 from the second evaluation propagate to CI.
+
 ## Run an Inspect task
 
 Follow [Inspect installation and the runnable example](inspect.md#install-and-run). Install the published package with its pinned Inspect extra and the matching released core executable. The example doubles two integers and scores the answers using Inspect's mock model.
