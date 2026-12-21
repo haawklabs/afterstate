@@ -76,8 +76,8 @@ class ReleaseTests(unittest.TestCase):
             "conditions": {"ref_name": {"include": ["refs/tags/v*"], "exclude": []}},
             "rules": [{"type": "update"}, {"type": "deletion"}],
         }
-        self.assertTrue(protected_tag("v0.1.0", [valid]))
-        self.assertFalse(protected_tag("v0.1.0", []))
+        self.assertTrue(protected_tag("v0.1.1", [valid]))
+        self.assertFalse(protected_tag("v0.1.1", []))
         for mutation in (
             "disabled",
             "evaluate",
@@ -97,7 +97,7 @@ class ReleaseTests(unittest.TestCase):
                 invalid["conditions"]["ref_name"]["include"] = ["refs/tags/stable*"]
             else:
                 invalid["rules"].pop()
-            self.assertFalse(protected_tag("v0.1.0", [invalid]))
+            self.assertFalse(protected_tag("v0.1.1", [invalid]))
 
     def test_ci_source_identity(self):
         valid = {
@@ -166,7 +166,7 @@ class ReleaseTests(unittest.TestCase):
 
         def check(data, env, tag_revision=revision):
             def command(*args):
-                self.assertEqual(args, ("git", "rev-parse", "refs/tags/v0.1.0^{commit}"))
+                self.assertEqual(args, ("git", "rev-parse", "refs/tags/v0.1.1^{commit}"))
                 return tag_revision
 
             with (
@@ -174,7 +174,7 @@ class ReleaseTests(unittest.TestCase):
                 patch.object(release, "api", side_effect=lambda path: copy.deepcopy(data[path])),
                 patch.object(release, "command", side_effect=command),
             ):
-                release.verify("v0.1.0", revision)
+                release.verify("v0.1.1", revision)
 
         check(responses, environment)
         # Keep the aggregate green while independently withholding consumer evidence.

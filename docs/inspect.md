@@ -11,12 +11,12 @@ Install the published package with its pinned Inspect extra in a fresh environme
 ```sh
 consumer_dir=$(mktemp -d)
 python3 -m venv "$consumer_dir/venv"
-"$consumer_dir/venv/bin/python" -m pip install 'haawklabs-afterstate[inspect]==0.1.0'
+"$consumer_dir/venv/bin/python" -m pip install 'haawklabs-afterstate[inspect]==0.1.1'
 ```
 
 For source builds, use the [Python build instructions](python.md#build-and-install-from-source) and install the resulting wheel with its `inspect` extra.
 
-Copy [the ordinary example](https://github.com/haawklabs/afterstate/blob/v0.1.0/examples/inspect/local_task.py) into another project. It doubles two integers in Docker, scores their answers and checks that its owned file markers survive the solver. It uses Inspect's mock model without model or cloud API calls. Pull the pinned image before execution:
+Copy [the ordinary example](https://github.com/haawklabs/afterstate/blob/v0.1.1/examples/inspect/local_task.py) into another project. It doubles two integers in Docker, scores their answers and checks that its owned file markers survive the solver. It uses Inspect's mock model without model or cloud API calls. Pull the pinned image before execution:
 
 ```sh
 export DOCKER_HOST=unix:///var/run/docker.sock
@@ -73,7 +73,7 @@ result = await evaluate_async(
 )
 ```
 
-`contract` accepts a contract dictionary or a JSON file path. `binary` must select a trusted absolute executable path with core version `0.1.0`. `OwnedDocker` requires an image digest. `max_samples` is explicit concurrency, from 1 through 256. The task requires a nonempty `MemoryDataset` of at most 256 samples. Missing sample identifiers are assigned on copied samples; duplicate or ambiguously normalized identifiers are rejected. Task and sample checkpoint settings, existing sandboxes, and files targeting `/afterstate` are rejected before allocation. The original task and samples remain unchanged.
+`contract` accepts a contract dictionary or a JSON file path. `binary` must select a trusted absolute executable path with core version `0.1.1`. `OwnedDocker` requires an image digest. `max_samples` is explicit concurrency, from 1 through 256. The task requires a nonempty `MemoryDataset` of at most 256 samples. Missing sample identifiers are assigned on copied samples; duplicate or ambiguously normalized identifiers are rejected. Task and sample checkpoint settings, existing sandboxes, and files targeting `/afterstate` are rejected before allocation. The original task and samples remain unchanged.
 
 `result.logs` is the original list of Inspect logs. These logs and the work directory contain private operational data, including commands and identities. They are not sanitized publication artifacts.
 

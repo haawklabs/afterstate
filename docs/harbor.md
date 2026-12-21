@@ -8,21 +8,21 @@ Install the published package into a fresh Python 3.12 environment with its pinn
 
 ```sh
 python3.12 -m venv venv
-venv/bin/python -m pip install 'haawklabs-afterstate[harbor]==0.1.0'
+venv/bin/python -m pip install 'haawklabs-afterstate[harbor]==0.1.1'
 ```
 
 The adapter supports Harbor 0.28.0 on Linux with a local Docker daemon. Pull the selected digest-pinned image before running. It does not require the Afterstate executable or a guest probe binary.
 
 ### Runnable offline example
 
-Copy [the Harbor example directory](https://github.com/haawklabs/afterstate/tree/v0.1.0/examples/harbor) and its `task` subdirectory into another project. The task aggregates product quantities from a small CSV file. Harbor's built-in oracle agent runs the supplied reference solution, and its verifier checks the computed result. This exercises actual agent execution, file transfers and verification without model credentials; it does not measure a model's ability to solve the task.
+Copy [the Harbor example directory](https://github.com/haawklabs/afterstate/tree/v0.1.1/examples/harbor) and its `task` subdirectory into another project. The task aggregates product quantities from a small CSV file. Harbor's built-in oracle agent runs the supplied reference solution, and its verifier checks the computed result. This exercises actual agent execution, file transfers and verification without model credentials; it does not measure a model's ability to solve the task.
 
-From a checkout of the `v0.1.0` tag, copy the examples into a separate consumer directory. Users without a checkout can obtain the same example directory from the [tagged source archive](https://github.com/haawklabs/afterstate/archive/refs/tags/v0.1.0.tar.gz):
+From a checkout of the `v0.1.1` tag, copy the examples into a separate consumer directory. Users without a checkout can obtain the same example directory from the [tagged source archive](https://github.com/haawklabs/afterstate/archive/refs/tags/v0.1.1.tar.gz):
 
 ```sh
 consumer_dir=$(mktemp -d)
 python3.12 -m venv "$consumer_dir/venv"
-"$consumer_dir/venv/bin/python" -m pip install 'haawklabs-afterstate[harbor]==0.1.0'
+"$consumer_dir/venv/bin/python" -m pip install 'haawklabs-afterstate[harbor]==0.1.1'
 cp -R examples/harbor "$consumer_dir/harbor"
 export DOCKER_HOST=unix:///var/run/docker.sock
 docker pull python@sha256:d1f53c761efb83cc3c238a8ee02e85384c7482f2b282fcbc817e5a38e3d55cd7
