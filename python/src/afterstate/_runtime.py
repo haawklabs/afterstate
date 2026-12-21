@@ -150,8 +150,19 @@ async def _command(snapshot, *args, explicit=True, timeout=30):
 
 
 async def _daemon(snapshot):
-    explicit = await _command(snapshot, "info", "--format", "{{.ID}} {{.OSType}}")
-    ambient = await _command(snapshot, "info", "--format", "{{.ID}} {{.OSType}}", explicit=False)
+    # Both views must be fresh on every check. Neither depends on the other.
+    args = ("info", "--format", "{{.ID}} {{.OSType}}")
+    checks = [
+        asyncio.create_task(_command(snapshot, *args, explicit=explicit))
+        for explicit in (True, False)
+    ]
+    try:
+        explicit, ambient = await asyncio.gather(*checks)
+    except BaseException:
+        for check in checks:
+            check.cancel()
+        await asyncio.gather(*checks, return_exceptions=True)
+        raise
     try:
         values = explicit.decode("ascii").strip().split()
     except UnicodeError:
@@ -520,9 +531,7 @@ class Runtime:
         state, record = self._attempt(attempt)
         if record["guest"] != "bound" or self._binary is None:
             raise RuntimeFailure("guest_state_invalid")
-        await self._exec(
-            environment, ["sh", "-c", "test ! -e /afterstate && test ! -L /afterstate"]
-        )
+        # Exclusive mkdir rejects any existing entry, including a dangling symlink.
         await self._exec(environment, ["mkdir", "-m", "700", "/afterstate"])
         try:
             async with asyncio.timeout(50):
