@@ -209,6 +209,20 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         environment.exec.assert_not_called()
         environment.write_file.assert_not_called()
 
+    async def test_existing_guest_entry_prevents_installation(self):
+        attempt = await self.bind()
+        environment = SimpleNamespace(
+            connection=AsyncMock(
+                return_value=SimpleNamespace(type="docker", container=attempt.container)
+            ),
+            exec=AsyncMock(return_value=SimpleNamespace(returncode=1, stdout="")),
+            write_file=AsyncMock(),
+        )
+        with self.assertRaisesRegex(RuntimeFailure, "guest_operation_failed"):
+            await self.runtime.install(attempt, environment)
+        self.assertEqual(environment.exec.await_args.args[0], ["mkdir", "-m", "700", "/afterstate"])
+        environment.write_file.assert_not_called()
+
     async def test_guest_lifecycle_and_manifest_substitution(self):
         attempt = await self.bind()
         manifest = json.dumps({"version": "afterstate/v1", "id": attempt.session}).encode()
@@ -459,6 +473,56 @@ class DockerAdmissionTests(unittest.TestCase):
         ):
             with self.assertRaisesRegex(RuntimeFailure, "docker_identity_invalid"):
                 asyncio.run(runtime_module._daemon({}))
+
+
+class DaemonChecks(unittest.IsolatedAsyncioTestCase):
+    async def test_both_views_are_fresh_and_concurrent(self):
+        for identity in ("first", "second"):
+            await self.check_identity(identity)
+
+    async def check_identity(self, identity):
+        views = []
+        ready = asyncio.Event()
+
+        async def check(snapshot, *args, explicit):
+            views.append(explicit)
+            if len(views) == 2:
+                ready.set()
+            await asyncio.wait_for(ready.wait(), 2)
+            return f"{identity} linux".encode()
+
+        with patch.object(runtime_module, "_command", check):
+            self.assertEqual(await runtime_module._daemon({}), identity)
+        self.assertCountEqual(views, [True, False])
+
+    async def test_error_or_cancellation_joins_both_probes(self):
+        for cancel in (False, True):
+            await self.check_cancel(cancel)
+
+    async def check_cancel(self, cancel):
+        ready = asyncio.Event()
+        finished = []
+
+        async def check(snapshot, *args, explicit):
+            try:
+                if explicit:
+                    await ready.wait()
+                    if not cancel:
+                        raise RuntimeFailure("docker_operation_failed")
+                else:
+                    ready.set()
+                await asyncio.Event().wait()
+            finally:
+                finished.append(explicit)
+
+        with patch.object(runtime_module, "_command", check):
+            task = asyncio.create_task(runtime_module._daemon({}))
+            await asyncio.wait_for(ready.wait(), 2)
+            if cancel:
+                task.cancel()
+            with self.assertRaises(asyncio.CancelledError if cancel else RuntimeFailure):
+                await asyncio.wait_for(task, 2)
+            self.assertCountEqual(finished, [True, False])
 
 
 class NonregularInputTests(unittest.TestCase):
