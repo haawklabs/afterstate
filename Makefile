@@ -42,6 +42,7 @@ python: build
 	$(PYTHON) tests/quality/inspect_workflow_tests.py
 	$(PYTHON) tests/quality/harbor_workflow_tests.py
 	$(PYTHON) tests/quality/application_tests.py --binary dist/afterstate
+	$(PYTHON) tests/quality/artifact_handoff_tests.py
 	PYTHONPATH=python/src $(PYTHON) -m unittest discover -s python/tests -p 'test_*.py' -q
 
 python-package: build
