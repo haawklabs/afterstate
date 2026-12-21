@@ -51,3 +51,25 @@ The required manifest has 19 live controls, five explicitly injected faults and 
 One live control performs actual Docker workspace recreation and requires all 11 OS predicates to pass. The database remains outside that workspace, so its surviving record must separately fail removal. This demonstrates a state boundary; it does not establish that an external production application was reset.
 
 Denied access, unavailable collection, unknown transition, missing observation and false-success cleanup are injected controls, not claims of platform defects. Native Docker jobs require this suite on Linux amd64 and arm64. Raw records, paths, recovery journals and SQL errors stay private; only normalized reports are uploaded.
+
+## Check a result file before reuse
+
+Run the [Linux handoff example](../examples/python/artifact_handoff.py) with Python 3.11 or later.
+
+```sh
+python3 examples/python/artifact_handoff.py
+```
+
+The fixture creates a private temporary directory, a synthetic marker and a random result. It prints five decisions, without paths or result data. The score stays separate from the reuse decision.
+
+| Marker | Successor read | Handoff |
+| --- | --- | --- |
+| Absent | Absent | Allow |
+| Absent | Readable | Hold |
+| Present | Absent | Hold |
+| Present | Readable | Hold |
+| Absent | Unavailable | Hold |
+
+A marker observation covers only the declared marker. Before reset, the example pins the directory and original result and checks its contents. A new process then opens the registered name independently. It inherits neither handle. A renamed result, replacement directory, failed read or lost handle cannot prove absence. Treat registration failures as a hold. Keep the workspace quiescent during registration and observation.
+
+The fixture models a local handoff between processes using the same account. Its marker is a stand-in for a validated reset verdict. In a scheduler, require a complete passing marker report for the current attempt and run the read with the successor's permissions. Hold on missing or uncertain evidence. The file check covers one name and one owned result. It cannot rule out copies, concurrent tampering or access through another service. Verified container disposal is a separate lifecycle requirement and does not establish removal from external stores. This example does not change the application schema or install a scheduler hook.
