@@ -9,7 +9,7 @@ Check declared environment lifecycle requirements and verify disposal between su
 
 Afterstate provides a Go evaluator and owned probes for reset, resume and process-clone contracts. Its Python integrations preserve original task results while adding separate lifecycle evidence. Harbor trials and explicitly enabled serial Inspect admission hold subsequent work when disposal fails or cannot be verified. Recovery can remove validated owned resources without changing the original outcome.
 
-**Release: v0.1.0.** The [stable release](https://github.com/haawklabs/afterstate/releases/tag/v0.1.0) provides Go binaries and Python artifacts. Follow [Go installation](docs/go.md), [Python installation](docs/python.md#install-from-pypi), or the runnable [quickstart](docs/quickstart.md). Framework support is limited to the [documented versions and local Docker configurations](docs/compatibility.md).
+**Release: v0.1.1.** The [stable release](https://github.com/haawklabs/afterstate/releases/tag/v0.1.1) provides Go binaries and Python artifacts. Follow [Go installation](docs/go.md), [Python installation](docs/python.md#install-from-pypi), or the runnable [quickstart](docs/quickstart.md). Framework support is limited to the [documented versions and local Docker configurations](docs/compatibility.md).
 
 The core and public [`audit` library](docs/go.md) are Go. The optional [Python package](docs/python.md) integrates the separately installed core with supported Python frameworks.
 
