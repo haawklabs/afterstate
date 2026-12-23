@@ -1,2 +1,2 @@
-inspect-ai==0.3.297
+inspect-ai==0.3.298
 soupsieve>=4.1.4
