@@ -4,7 +4,7 @@ Start with the path that matches your project. You can inspect a report without 
 
 ## Read a lifecycle report
 
-Install the [released Go CLI](go.md#install-the-command-line-tool) and obtain the [example evidence](https://github.com/haawklabs/afterstate/blob/v0.1.1/examples/evidence/reset-clean.json). With `afterstate` on your `PATH`:
+Install the [released Go CLI](go.md#install-the-command-line-tool) and obtain the [example evidence](https://github.com/haawklabs/afterstate/blob/v0.2.0/examples/evidence/reset-clean.json). With `afterstate` on your `PATH`:
 
 ```sh
 afterstate evaluate --input reset-clean.json

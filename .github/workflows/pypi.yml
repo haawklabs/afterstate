@@ -32,17 +32,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          source_commit=$(gh api repos/haawklabs/afterstate/git/ref/tags/v0.1.1 --jq 'select(.object.type == "commit") | .object.sha')
+          source_commit=$(gh api repos/haawklabs/afterstate/git/ref/tags/v0.2.0 --jq 'select(.object.type == "commit") | .object.sha')
           [[ "$source_commit" =~ ^[0-9a-f]{40}$ ]]
           git merge-base --is-ancestor "$source_commit" HEAD
-          gh release view v0.1.1 --repo haawklabs/afterstate --json isDraft,isPrerelease --jq 'select(.isDraft == false and .isPrerelease == false)' > release.json
+          gh release view v0.2.0 --repo haawklabs/afterstate --json isDraft,isPrerelease --jq 'select(.isDraft == false and .isPrerelease == false)' > release.json
           test -s release.json
           mkdir verified dist
-          gh release download v0.1.1 --repo haawklabs/afterstate --dir verified \
-            --pattern haawklabs_afterstate-0.1.1-py3-none-any.whl \
-            --pattern haawklabs_afterstate-0.1.1.tar.gz --pattern SHA256SUMS
+          gh release download v0.2.0 --repo haawklabs/afterstate --dir verified \
+            --pattern haawklabs_afterstate-0.2.0-py3-none-any.whl \
+            --pattern haawklabs_afterstate-0.2.0.tar.gz --pattern SHA256SUMS
           (cd verified && sha256sum --check --ignore-missing SHA256SUMS)
-          for asset in haawklabs_afterstate-0.1.1-py3-none-any.whl haawklabs_afterstate-0.1.1.tar.gz; do
+          for asset in haawklabs_afterstate-0.2.0-py3-none-any.whl haawklabs_afterstate-0.2.0.tar.gz; do
             gh attestation verify "verified/$asset" --repo haawklabs/afterstate \
               --signer-workflow haawklabs/afterstate/.github/workflows/release.yml \
               --source-digest "$source_commit" --source-ref refs/heads/main --deny-self-hosted-runners

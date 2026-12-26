@@ -2,7 +2,7 @@
 
 Use `evaluate_parallel_async` when independent groups of Inspect samples or Harbor trials can progress separately. A worker owns one fixed group, also called a shard. It creates a fresh container for each item. Before it stages another item, the previous container must be gone and disposal independently verified.
 
-**Available from the current source checkout.** The published v0.1.1 wheel provides the serial interfaces only. Use Linux, a local Docker engine, Python 3.12 and the [source build](python.md#build-and-install-from-source). The following commands use separate environments from the repository root.
+Parallel admission requires Afterstate v0.2.0 or later. Use Linux amd64, a local Docker engine and Python 3.12 for both examples. Run these commands from the [v0.2.0 checkout](https://github.com/haawklabs/afterstate/tree/v0.2.0) to build the matching core and use the published Python package in separate environments.
 
 ```sh
 make build
@@ -10,11 +10,11 @@ export DOCKER_HOST=unix:///var/run/docker.sock
 docker pull python@sha256:d1f53c761efb83cc3c238a8ee02e85384c7482f2b282fcbc817e5a38e3d55cd7
 runs=$(mktemp -d)
 python3.12 -m venv "$runs/inspect"
-"$runs/inspect/bin/python" -m pip install '.[inspect]'
+"$runs/inspect/bin/python" -m pip install 'haawklabs-afterstate[inspect]==0.2.0'
 "$runs/inspect/bin/python" -I examples/python/parallel_workers.py inspect \
   --binary "$PWD/dist/afterstate" --work-dir "$runs/inspect-run"
 python3.12 -m venv "$runs/harbor"
-"$runs/harbor/bin/python" -m pip install '.[harbor]'
+"$runs/harbor/bin/python" -m pip install 'haawklabs-afterstate[harbor]==0.2.0'
 "$runs/harbor/bin/python" -I examples/python/parallel_workers.py harbor \
   --work-dir "$runs/harbor-run"
 ```

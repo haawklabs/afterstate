@@ -1,6 +1,6 @@
 # PyPI publishing
 
-GitHub release downloads and PyPI publication are separate. The `Publish Python package` workflow prepares the stable `v0.1.1` wheel and source archive for `haawklabs-afterstate`; it does not rebuild or rename them. Future versions require a reviewed workflow update. The import package remains `afterstate`.
+GitHub release downloads and PyPI publication are separate. The `Publish Python package` workflow prepares the stable `v0.2.0` wheel and source archive for `haawklabs-afterstate`; it does not rebuild or rename them. Future versions require a reviewed workflow update. The import package remains `afterstate`.
 
 ## One-time account setup
 
