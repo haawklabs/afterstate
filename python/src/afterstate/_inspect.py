@@ -583,4 +583,6 @@ async def evaluate(
         if isinstance(final_error, asyncio.CancelledError):
             raise final_error
         raise AuditError("audit finalization unavailable") from None
-    return EvaluationResult(logs, summary, admission)
+    return EvaluationResult(
+        logs, summary, admission, _owner=runtime._identity["owner"] if controller else None
+    )
