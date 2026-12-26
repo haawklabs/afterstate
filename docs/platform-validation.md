@@ -4,7 +4,7 @@ The platform suite creates actual framework-managed Docker environments and tran
 
 ## Inspect AI
 
-The tested integration uses Inspect AI 0.3.297 and its `DockerSandboxEnvironment` lifecycle, execution and file-transfer methods on Linux amd64. Install its dependencies in a separate Python 3.12 environment:
+The tested integration uses Inspect AI 0.3.298 and its `DockerSandboxEnvironment` lifecycle, execution and file-transfer methods on Linux amd64. Install its dependencies in a separate Python 3.12 environment:
 
 ```sh
 python3 -m venv /tmp/afterstate-inspect-venv

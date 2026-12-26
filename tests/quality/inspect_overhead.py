@@ -359,8 +359,8 @@ async def main(args):
         raise RuntimeError(
             "Require the explicit local Docker endpoint without context or TLS overrides"
         )
-    if importlib.metadata.version("inspect-ai") != "0.3.297":
-        raise RuntimeError("Inspect 0.3.297 is required")
+    if importlib.metadata.version("inspect-ai") != "0.3.298":
+        raise RuntimeError("Inspect 0.3.298 is required")
     if (
         platform.system() != "Linux"
         or re.fullmatch(r"[a-z0-9./:_-]+@sha256:[a-f0-9]{64}", args.image) is None

@@ -461,6 +461,7 @@ signal.alarm(0)
             ("epochs", 2),
             ("sandbox", "docker"),
             ("on_resume", lambda: None),
+            ("sentinel_endpoints", {"synthetic": "https://example.invalid"}),
         ):
             task = self.task()
             setattr(task, field, value)

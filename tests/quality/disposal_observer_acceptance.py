@@ -166,8 +166,8 @@ async def main(args):
     if sys.flags.optimize:
         raise RuntimeError("Acceptance controls require assertions enabled")
     inspect_version = importlib.metadata.version("inspect-ai")
-    if inspect_version != "0.3.297":
-        raise RuntimeError("Inspect 0.3.297 is required")
+    if inspect_version != "0.3.298":
+        raise RuntimeError("Inspect 0.3.298 is required")
     os.umask(0o077)
     fixture = helpers()
     await fixture.daemon()
