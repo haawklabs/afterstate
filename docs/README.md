@@ -18,6 +18,7 @@ Afterstate checks declared lifecycle requirements. Its Harbor wrapper and explic
 | --- | --- | --- |
 | Inspect evaluation | [Inspect guide](inspect.md) | Original task logs, separate solver-boundary audit, optional serial disposal admission |
 | Harbor evaluation | [Harbor guide](harbor.md) | Original trial results and serial disposal admission |
+| Parallel local evaluations | [Parallel admission](parallel-admission.md) | Independent workers with per-worker quarantine, available from source |
 | Python evidence producer | [Python client](python.md) | Validated reports from a separately installed core executable |
 | Go evidence producer | [Go library and CLI](go.md) | Offline contract evaluation and a separate scoped boundary API |
 | Provider integration | [Adapter protocol](adapter-protocol.md) | Explicit ownership, lifecycle completion and reconciliation obligations |

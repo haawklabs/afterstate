@@ -17,6 +17,7 @@ sections:
       - { path: python.md, slug: python }
       - { path: go.md, slug: go }
       - { path: adapter-protocol.md, slug: adapter-protocol }
+      - { path: parallel-admission.md, slug: parallel-admission }
       - { path: live-admission.md, slug: live-admission }
   - title: Operate safely
     pages:
