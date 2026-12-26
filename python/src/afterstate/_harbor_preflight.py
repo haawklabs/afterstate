@@ -11,7 +11,7 @@ from ._runtime import RuntimeFailure
 
 
 def preflight(configs, image):
-    if importlib.metadata.version("harbor") != "0.28.0":
+    if importlib.metadata.version("harbor") != "0.30.0":
         raise RuntimeFailure("harbor_version_unsupported")
     if not isinstance(configs, (list, tuple)) or not 1 <= len(configs) <= 1000:
         raise RuntimeFailure("harbor_configuration_unsupported")
@@ -39,6 +39,8 @@ def preflight(configs, image):
             or config.source_trial
             or config.user_agent
             or config.install_only
+            or config.atif_versions is not None
+            or config.atif_allow_major_conversion
             or agent.skills
             or agent.resume_trajectory
             or agent.load_trajectory

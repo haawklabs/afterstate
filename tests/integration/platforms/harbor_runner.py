@@ -74,4 +74,4 @@ class HarborSession(Session):
 
 
 if __name__ == "__main__":
-    sys.exit(main(HarborSession, "harbor", "harbor", "0.28.0"))
+    sys.exit(main(HarborSession, "harbor", "harbor", "0.30.0"))

@@ -68,6 +68,12 @@ class PreflightTests(unittest.TestCase):
                 with self.assertRaises(RuntimeFailure):
                     preflight([config], IMAGE)
 
+    def test_trajectory_conversion_options_are_rejected(self):
+        for update in ({"atif_versions": ["2"]}, {"atif_allow_major_conversion": True}):
+            config = self.config.model_copy(update=update)
+            with self.subTest(update=update), self.assertRaises(RuntimeFailure):
+                preflight([config], IMAGE)
+
     def test_task_options_are_rejected(self):
         cases = [
             self.definition.replace('"no-network"', '"public"'),

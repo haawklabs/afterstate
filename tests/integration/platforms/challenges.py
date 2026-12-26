@@ -242,7 +242,7 @@ if __name__ == "__main__":
     sys.argv = [sys.argv[0], *remaining]
     factory, package, version = {
         "inspect": (InspectSession, "inspect-ai", "0.3.297"),
-        "harbor": (HarborSession, "harbor", "0.28.0"),
+        "harbor": (HarborSession, "harbor", "0.30.0"),
     }[args.platform]
     sys.exit(
         main(
