@@ -16,9 +16,9 @@
 | Inspect AI 0.3.298 | Local Docker environment API, Linux amd64 | [Eight required framework controls](platform-validation.md) |
 | Installed Inspect consumer | Python 3.11/3.12, Inspect 0.3.298, owned local Linux amd64 Docker | [Artifact-only consumer and recovery controls](inspect-validation.md) |
 | Inspect AI 0.3.298 workflows | Actual local Task, solver and scorer execution, Linux amd64 | [Complete evaluation controls](platform-validation.md#complete-inspect-evaluations); no model calls |
-| Harbor 0.28.0 | Local Docker environment API, Linux amd64 | [Eight framework controls and ownership regression](platform-validation.md) |
-| Installed Harbor admission | Python 3.12, Harbor 0.28.0, owned offline Linux amd64 Docker | [Serial disposal, cancellation, uncertainty and recovery controls](harbor.md); no model calls |
-| Harbor 0.28.0 workflows | Actual local multi-step Trial, deterministic agent and verifier, Linux amd64 | [Complete trial controls](platform-validation.md#complete-harbor-trials); no model calls |
+| Harbor 0.30.0 | Local Docker environment API, Linux amd64 | [Eight framework controls and ownership regression](platform-validation.md) |
+| Installed Harbor admission | Python 3.12, Harbor 0.30.0, owned offline Linux amd64 Docker | [Serial disposal, cancellation, uncertainty and recovery controls](harbor.md); no model calls |
+| Harbor 0.30.0 workflows | Actual local multi-step Trial, deterministic agent and verifier, Linux amd64 | [Complete trial controls](platform-validation.md#complete-harbor-trials); no model calls |
 
 Inspect's exec/read/write methods and Harbor's environment interface can transport the guest binary and its private receipts. An integration also needs lifecycle completion, ownership, cancellation and recovery. These requirements are not supplied by an exec wrapper alone. Output truncation must fail parsing rather than silently remove evidence.
 

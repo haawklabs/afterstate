@@ -16,7 +16,7 @@ make build
 
 ## Harbor
 
-The Harbor 0.28.0 integration uses `DockerEnvironment` lifecycle, command, upload and download methods. It executes the same eight controls on Linux amd64:
+The Harbor 0.30.0 integration uses `DockerEnvironment` lifecycle, command, upload and download methods. It executes the same eight controls on Linux amd64:
 
 ```sh
 python3 -m venv /tmp/afterstate-harbor-venv

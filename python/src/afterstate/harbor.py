@@ -31,17 +31,17 @@ class EvaluationResult:
 async def evaluate_async(configs, *, image, work_dir, configure_trial=None):
     """Run copied local TrialConfig objects, requiring verified disposal between them.
 
-    Requires Harbor 0.28.0 and Python 3.12 or later. Only the documented offline,
+    Requires Harbor 0.30.0 and Python 3.12 or later. Only the documented offline,
     digest-pinned Docker subset is accepted. No guest audit eligibility or model
     reward claim follows from disposal success. Hooks and agent imports are
     trusted Python code, not isolated by this wrapper.
     """
     try:
-        supported = sys.version_info >= (3, 12) and importlib.metadata.version("harbor") == "0.28.0"
+        supported = sys.version_info >= (3, 12) and importlib.metadata.version("harbor") == "0.30.0"
     except importlib.metadata.PackageNotFoundError:
         supported = False
     if not supported:
-        raise RuntimeError("Harbor 0.28.0 and Python 3.12 or later are required")
+        raise RuntimeError("Harbor 0.30.0 and Python 3.12 or later are required")
     from ._harbor import evaluate_async as evaluate
 
     return await evaluate(configs, image=image, work_dir=work_dir, configure_trial=configure_trial)

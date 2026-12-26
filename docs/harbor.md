@@ -11,7 +11,7 @@ python3.12 -m venv venv
 venv/bin/python -m pip install 'haawklabs-afterstate[harbor]==0.1.1'
 ```
 
-The adapter supports Harbor 0.28.0 on Linux with a local Docker daemon. Pull the selected digest-pinned image before running. It does not require the Afterstate executable or a guest probe binary.
+The adapter supports Harbor 0.30.0 on Linux with a local Docker daemon. Pull the selected digest-pinned image before running. It does not require the Afterstate executable or a guest probe binary.
 
 ### Runnable offline example
 
@@ -77,7 +77,7 @@ An optional asynchronous `configure_trial(trial)` callback can attach trusted ho
 | Lifecycle | Owned allocation, verified disposal, replacement, durable quarantine |
 | Operations | Normalized live snapshots, fixed-label metrics, targeted verification and recovery |
 
-Unsupported options fail before allocation: remote task sources, image builds, resume or trajectory loading, separate verifier containers, sidecars, mounts, SSH, streaming, GPUs, custom provider classes, skill or MCP injection, and early stopping by reward. The preflight also rejects implicit task trajectory files. This is a pinned compatibility subset, not support for every Harbor configuration or framework version.
+Unsupported options fail before allocation: remote task sources, image builds, resume or trajectory loading, trajectory format conversion, separate verifier containers, sidecars, mounts, SSH, streaming, GPUs, custom provider classes, skill or MCP injection, and early stopping by reward. The preflight also rejects implicit task trajectory files. This is a pinned compatibility subset, not support for every Harbor configuration or framework version.
 
 Transfers reject links and special files. Archive and expanded-content limits are 16 MiB with at most 4,096 entries. Filtered downloads bound the entire source before applying filters, so a large excluded subtree can still exceed the limit. File downloads require an exact destination file path. Local upload preparation errors and guest paths confirmed missing before download retain ordinary task error semantics without revoking admission. A failed copy after that check, an ambiguous provider response, an invalid archive, or an interrupted transfer holds admission. A path can change between the presence check and copy; such copy failures remain conservative holds.
 

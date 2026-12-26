@@ -415,5 +415,5 @@ async def suite(factory, binary, root):
 
 if __name__ == "__main__":
     sys.exit(
-        main(HarborSession, "harbor", "harbor", "0.28.0", run_suite=suite, suite_name="workflow")
+        main(HarborSession, "harbor", "harbor", "0.30.0", run_suite=suite, suite_name="workflow")
     )
