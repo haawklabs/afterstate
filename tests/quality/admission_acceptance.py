@@ -80,7 +80,7 @@ def installed_origin(forbidden):
             "consumer execution is inside a source checkout",
         )
     require(distribution.version == "0.1.1", "unexpected installed package version")
-    require(importlib.metadata.version("inspect-ai") == "0.3.297", "unexpected Inspect version")
+    require(importlib.metadata.version("inspect-ai") == "0.3.298", "unexpected Inspect version")
     return {
         "isolated": True,
         "installed_distribution": True,

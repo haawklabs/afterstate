@@ -593,4 +593,4 @@ async def suite(_factory, binary, root):
 
 
 if __name__ == "__main__":
-    sys.exit(main(None, "inspect", "inspect-ai", "0.3.297", run_suite=suite, suite_name="workflow"))
+    sys.exit(main(None, "inspect", "inspect-ai", "0.3.298", run_suite=suite, suite_name="workflow"))
