@@ -18,6 +18,27 @@ The admission policy is fixed: verify absence of the prior exact container and a
 
 Execution and file methods check the current lease. Interactive shell and editor connection commands are not provided. Streaming execution is outside the supported compatibility surface; pinned Inspect proxy helpers can still route remote calls through the fenced execution method. Connection metadata contains an immutable container ID, not a reusable name. Privileged host access outside the cooperating adapter is outside the enforcement scope. Ordinary command exit codes and completed file errors retain their task semantics; uncertain provider execution holds subsequent work. The [Harbor adapter](harbor.md) supports serial local offline trials under the same disposal policy.
 
+### Read the adapter results
+
+Both adapters report the lifecycle phase, but their admission summaries have different keys. Read `result` after `evaluate_async` returns.
+
+In [the Inspect example](../examples/inspect/local_task.py), run with `--enforce-disposal`. Without enforcement, `result.admission` is `None`. With enforcement, `completed` counts samples whose disposal was verified.
+
+```python
+admission = result.admission
+if admission is not None:
+    print(admission["phase"], admission["completed"])
+```
+
+In [the Harbor example](../examples/harbor/local_trials.py), the summary includes the disposal counts directly.
+
+```python
+admission = result.admission
+print(admission["phase"], admission["counts"])
+```
+
+A run can close even when a task scores poorly. Check Inspect scores in `result.logs` or Harbor verifier rewards in `result.trials` for task success. Once the admission journal exists, [read a snapshot](#observe-a-run) with `work_dir` set to `args.work_dir` to get all three disposal counts in either framework. A snapshot alone cannot authorize the next sample or trial.
+
 ## Live state and metrics
 
 `afterstate.live.snapshot(work_dir)` reads a sanitized committed snapshot without acquiring the controller's lifetime lock. `afterstate.live.watch(work_dir, after=0)` yields updated snapshots with a `skipped` count when transitions occurred between reads. This is bounded state polling, not a lossless event log. Slow or disconnected readers cannot change decisions or delay cleanup.
@@ -70,6 +91,8 @@ from afterstate.live import snapshot, prometheus
 from afterstate.recovery import guidance
 
 current = snapshot(work_dir)
+counts = current["counts"]
+print(counts["verified"], counts["failed"], counts["unknown"])
 metrics_text = prometheus(current)
 if current["phase"] == "quarantined":
     recovery = guidance(work_dir)
