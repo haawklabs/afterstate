@@ -2,7 +2,7 @@
 
 The Python package can audit an ordinary Inspect Task's solver inside new, owned Docker containers. It returns the original Inspect logs and a separate final audit summary. A failed audit does not replace scores, outputs or metadata. An ownership or policy mismatch prevents Task.setup, the original solver and Task.cleanup from entering an unverified sandbox.
 
-Initial support is Inspect 0.3.297, Linux, a local Docker engine, and one finite task with one epoch. Each sample receives a generated disposable container. The original solver is the declared same-container reset or resume operation. Existing sandboxes, mounts, additional services, dynamic sample sources, retries, checkpoint resume and cross-container operations are outside this interface.
+Initial support is Inspect 0.3.298, Linux, a local Docker engine, and one finite task with one epoch. Each sample receives a generated disposable container. The original solver is the declared same-container reset or resume operation. Existing sandboxes, mounts, additional services, dynamic sample sources, retries, checkpoint resume and cross-container operations are outside this interface.
 
 ## Install and run
 

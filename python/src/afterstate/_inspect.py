@@ -61,6 +61,7 @@ def _samples(task, docker, model, max_samples):
         or task.epochs_reducer is not None
         or task.early_stopping is not None
         or task.sentinel is not None
+        or task.sentinel_endpoints is not None
     ):
         raise AuditError("unsupported task lifecycle configuration")
     count = len(task.dataset)

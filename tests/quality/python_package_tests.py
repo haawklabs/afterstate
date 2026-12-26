@@ -21,7 +21,7 @@ from email.parser import BytesParser
 from pathlib import Path
 
 HARBOR_REQUIREMENT = "harbor==0.28.0; (python_version >= '3.12') and extra == 'harbor'"
-INSPECT_REQUIREMENT = "inspect-ai==0.3.297; extra == 'inspect'"
+INSPECT_REQUIREMENT = "inspect-ai==0.3.298; extra == 'inspect'"
 SELECTOR_REQUIREMENT = "soupsieve>=4.1.4; extra == 'inspect'"
 
 FIXTURE = r"""

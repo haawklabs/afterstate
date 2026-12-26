@@ -1,6 +1,6 @@
 # Installed Inspect consumer validation
 
-The consumer acceptance harness exercises the installed `afterstate.inspect` interface with Inspect 0.3.297 and new owned containers on a local Linux Docker engine. It checks ordinary task results separately from audit eligibility. It uses the mock model and makes no model or cloud API calls.
+The consumer acceptance harness exercises the installed `afterstate.inspect` interface with Inspect 0.3.298 and new owned containers on a local Linux Docker engine. It checks ordinary task results separately from audit eligibility. It uses the mock model and makes no model or cloud API calls.
 
 This is repository acceptance evidence, not evidence of external adoption or compatibility with arbitrary images, frameworks or Docker configurations. The ordinary example remains [examples/inspect/local_task.py](../examples/inspect/local_task.py). The test harness has failure controls that do not belong in consumer applications.
 

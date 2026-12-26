@@ -56,7 +56,7 @@ class EvaluationResult:
 async def evaluate_async(
     task, *, binary, work_dir, contract, docker, model, max_samples=1, enforce_disposal=False
 ):
-    """Audit one ordinary finite Task using Inspect 0.3.297 and local Docker.
+    """Audit one ordinary finite Task using Inspect 0.3.298 and local Docker.
 
     The original solver is the reset/resume operation. Audit findings never
     replace scores. Results are final only after independent owned cleanup.
@@ -71,8 +71,8 @@ async def evaluate_async(
         version = importlib.metadata.version("inspect-ai")
     except importlib.metadata.PackageNotFoundError:
         raise AuditError("install the haawklabs-afterstate[inspect] optional dependency") from None
-    if version != "0.3.297":
-        raise AuditError("Inspect 0.3.297 is required")
+    if version != "0.3.298":
+        raise AuditError("Inspect 0.3.298 is required")
     from ._inspect import evaluate
 
     return await evaluate(

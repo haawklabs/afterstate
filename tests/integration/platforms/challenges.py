@@ -241,7 +241,7 @@ if __name__ == "__main__":
     args, remaining = parser.parse_known_args()
     sys.argv = [sys.argv[0], *remaining]
     factory, package, version = {
-        "inspect": (InspectSession, "inspect-ai", "0.3.297"),
+        "inspect": (InspectSession, "inspect-ai", "0.3.298"),
         "harbor": (HarborSession, "harbor", "0.28.0"),
     }[args.platform]
     sys.exit(

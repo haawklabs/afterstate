@@ -43,4 +43,4 @@ class InspectSession(Session):
 
 
 if __name__ == "__main__":
-    sys.exit(main(InspectSession, "inspect", "inspect-ai", "0.3.297"))
+    sys.exit(main(InspectSession, "inspect", "inspect-ai", "0.3.298"))
