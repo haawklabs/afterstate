@@ -1,9 +1,9 @@
-"""Optional serial disposal admission for supported local Harbor trials."""
+"""Optional disposal admission for supported local Harbor trials."""
 
 import copy
 import importlib.metadata
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
@@ -13,6 +13,7 @@ class EvaluationResult:
     trials: tuple
     _summary: dict
     _admission: dict
+    _owner: str | None = field(default=None, repr=False, compare=False)
 
     @property
     def summary(self):
@@ -44,3 +45,21 @@ async def evaluate_async(configs, *, image, work_dir, configure_trial=None):
     from ._harbor import evaluate_async as evaluate
 
     return await evaluate(configs, image=image, work_dir=work_dir, configure_trial=configure_trial)
+
+
+async def evaluate_parallel_async(factory, *, workers, work_dir, timeout=3600):
+    """Run fixed shards in fresh processes with mandatory per-worker disposal.
+
+    A spawn-compatible factory receives a zero-based worker index and returns
+    keyword arguments for configs, image and optionally configure_trial.
+    An optional async on_result(result) in that mapping receives the private
+    framework result inside its worker. The coordinator sets work directories and
+    enforces disposal before replacement.
+    Timeout is in seconds per worker. Inspect each worker result independently.
+    """
+    from ._parallel import coordinate
+    from .parallel import _harbor_worker
+
+    return await coordinate(
+        _harbor_worker, factory, workers=workers, work_dir=work_dir, timeout=timeout
+    )
