@@ -47,7 +47,7 @@ python: build
 
 python-package: build
 	$(PYTHON) -m build --no-isolation --wheel --sdist --outdir dist/python
-	$(PYTHON) tests/quality/python_package_tests.py --binary dist/afterstate --wheel dist/python/haawklabs_afterstate-0.1.1-py3-none-any.whl --sdist dist/python/haawklabs_afterstate-0.1.1.tar.gz --evidence examples/evidence/reset-clean.json
+	$(PYTHON) tests/quality/python_package_tests.py --binary dist/afterstate --wheel dist/python/haawklabs_afterstate-0.2.0-py3-none-any.whl --sdist dist/python/haawklabs_afterstate-0.2.0.tar.gz --evidence examples/evidence/reset-clean.json
 
 python-harbor:
 	PYTHONPATH=python/src $(PYTHON) tests/quality/harbor_provider_tests.py

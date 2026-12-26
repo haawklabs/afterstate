@@ -91,7 +91,7 @@ def installed_origin(forbidden):
             not any(path.is_relative_to(root) for root in forbidden),
             "consumer execution is inside a source checkout",
         )
-    require(distribution.version == "0.1.1", "unexpected installed package version")
+    require(distribution.version == "0.2.0", "unexpected installed package version")
     require(importlib.metadata.version("harbor") == "0.30.0", "unexpected Harbor version")
     return {
         "isolated": True,

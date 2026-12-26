@@ -24,7 +24,7 @@ Requires the [GitHub CLI](https://cli.github.com/) and `sha256sum`. Obtain the e
 ```sh
 set -eu
 sha256sum --check --ignore-missing SHA256SUMS
-for asset in afterstate-linux-amd64 haawklabs_afterstate-0.1.1-py3-none-any.whl; do
+for asset in afterstate-linux-amd64 haawklabs_afterstate-0.2.0-py3-none-any.whl; do
   gh attestation verify "$asset" \
     --repo haawklabs/afterstate \
     --signer-workflow haawklabs/afterstate/.github/workflows/release.yml \

@@ -9,7 +9,7 @@ Check declared environment lifecycle requirements and verify disposal between su
 
 Afterstate provides a Go evaluator and owned probes for reset, resume and process-clone contracts. Its Python integrations preserve original task results while adding separate lifecycle evidence. Harbor trials and explicitly enabled serial Inspect admission hold subsequent work when disposal fails or cannot be verified. Recovery can remove validated owned resources without changing the original outcome.
 
-**Release: v0.1.1.** The [stable release](https://github.com/haawklabs/afterstate/releases/tag/v0.1.1) provides Go binaries and Python artifacts. Follow [Go installation](docs/go.md), [Python installation](docs/python.md#install-from-pypi), or the runnable [quickstart](docs/quickstart.md). Framework support is limited to the [documented versions and local Docker configurations](docs/compatibility.md).
+**Release: v0.2.0.** The [stable release](https://github.com/haawklabs/afterstate/releases/tag/v0.2.0) provides Go binaries and Python artifacts. Follow [Go installation](docs/go.md), [Python installation](docs/python.md#install-from-pypi), or the runnable [quickstart](docs/quickstart.md). Framework support is limited to the [documented versions and local Docker configurations](docs/compatibility.md).
 
 The core and public [`audit` library](docs/go.md) are Go. The optional [Python package](docs/python.md) integrates the separately installed core with supported Python frameworks.
 
@@ -69,7 +69,7 @@ JSON is the authoritative format. `--format junit` and `--format sarif` provide 
 ## Integration
 
 - Go: the `audit` package validates and evaluates supplied evidence without environment access.
-- Python: [installable lifecycle client](docs/python.md) and [owned Inspect evaluations](docs/inspect.md), [serial Harbor trials](docs/harbor.md), [parallel admission from source](docs/parallel-admission.md), and [live admission and recovery](docs/live-admission.md). Clone and application examples remain [separate compatibility fixtures](examples/python/client.py).
+- Python: [installable lifecycle client](docs/python.md) and [owned Inspect evaluations](docs/inspect.md), [serial Harbor trials](docs/harbor.md), [parallel admission](docs/parallel-admission.md), and [live admission and recovery](docs/live-admission.md). Clone and application examples remain [separate compatibility fixtures](examples/python/client.py).
 - Shell: [example preserving exit codes](examples/shell/evaluate.sh).
 - Other runtimes: [executable adapter protocol](docs/adapter-protocol.md).
 - Consumers: [JSON Schema](schemas/afterstate-v1.schema.json).
