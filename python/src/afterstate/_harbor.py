@@ -151,4 +151,4 @@ async def evaluate_async(configs, *, image, work_dir, configure_trial=None):
         for key, value in admission.items()
         if key in {"phase", "reason", "sequence", "counts"}
     }
-    return EvaluationResult(tuple(results), completed, admission)
+    return EvaluationResult(tuple(results), completed, admission, _owner=runtime._identity["owner"])
