@@ -17,7 +17,7 @@ class WorkerResult:
     worker: int
     phase: str
     reason: str
-    verified: int = 0
+    verified: int | None = None
 
 
 @dataclass(frozen=True)

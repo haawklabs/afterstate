@@ -1,12 +1,18 @@
 """Owned local Docker evaluations for the supported Inspect version."""
 
 import copy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from ._client import AuditError
 
-__all__ = ["EvaluationResult", "OwnedDocker", "evaluate_async", "recover"]
+__all__ = [
+    "EvaluationResult",
+    "OwnedDocker",
+    "evaluate_async",
+    "evaluate_parallel_async",
+    "recover",
+]
 
 
 @dataclass(frozen=True)
@@ -23,6 +29,7 @@ class EvaluationResult:
     logs: list[Any]
     _summary: dict[str, Any]
     _admission: dict[str, Any] | None = None
+    _owner: str | None = field(default=None, repr=False, compare=False)
 
     @property
     def admission(self):
@@ -88,3 +95,21 @@ async def recover(work_dir):
     from ._runtime import recover as recover_owned
 
     return await recover_owned(work_dir)
+
+
+async def evaluate_parallel_async(factory, *, workers, work_dir, timeout=3600):
+    """Run fixed shards in fresh processes with mandatory per-worker disposal.
+
+    A spawn-compatible factory receives a zero-based worker index and returns
+    keyword arguments for task, binary, contract, docker and model.
+    An optional async on_result(result) in that mapping receives the private
+    framework result inside its worker. The coordinator sets work directories and
+    enforces disposal before replacement.
+    Timeout is in seconds per worker. Inspect each worker result independently.
+    """
+    from ._parallel import coordinate
+    from .parallel import _inspect_worker
+
+    return await coordinate(
+        _inspect_worker, factory, workers=workers, work_dir=work_dir, timeout=timeout
+    )

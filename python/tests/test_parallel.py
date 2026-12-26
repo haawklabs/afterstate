@@ -49,7 +49,7 @@ class ParallelTests(unittest.IsolatedAsyncioTestCase):
     async def test_private_failures_and_clean_exit_without_receipt(self):
         result = await coordinate(exercise, factory, workers=4, work_dir=self.root, timeout=30)
         self.assertEqual([r.worker for r in result.workers], list(range(4)))
-        self.assertEqual([r.verified for r in result.workers], [0, 0, 0, 3])
+        self.assertEqual([r.verified for r in result.workers], [None, None, None, 3])
         self.assertEqual([r.phase for r in result.workers], ["quarantined"] * 3 + ["closed"])
         self.assertFalse(result.complete)
         self.assertNotIn("private failure", repr(result))
