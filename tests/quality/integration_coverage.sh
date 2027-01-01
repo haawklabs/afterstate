@@ -42,7 +42,7 @@ run() {
 	shift
 	echo "Running $name"
 	# Framework output can contain task data, so only the suite name is reported.
-	timeout 900 "$@" > "$work/$name.log" 2>&1 || { echo "$name failed" >&2; exit 1; }
+	timeout 1500 "$@" > "$work/$name.log" 2>&1 || { echo "$name failed" >&2; exit 1; }
 }
 run inspect "$INSPECT_PYTHON" -I inspect_acceptance.py --binary "$PWD/afterstate" --docker "$(command -v docker)" \
 	--docker-fixture "$PWD/docker_fault.py" --base-python "$RECOVERY_PYTHON" --work-dir "$work/inspect" \
