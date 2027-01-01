@@ -1,7 +1,18 @@
-# Afterstate
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/afterstate-dark.svg">
+    <img src="docs/media/afterstate.svg" alt="Afterstate" width="156">
+  </picture>
+</h1>
 
-[![CI](https://github.com/haawklabs/afterstate/actions/workflows/ci.yml/badge.svg)](https://github.com/haawklabs/afterstate/actions/workflows/ci.yml)
-[![Go Reference](https://pkg.go.dev/badge/github.com/haawklabs/afterstate/audit.svg)](https://pkg.go.dev/github.com/haawklabs/afterstate/audit)
+<p align="center"><strong>Check what survives between agent tasks.</strong></p>
+
+<p align="center">
+  <a href="https://github.com/haawklabs/afterstate/actions/workflows/ci.yml"><img src="https://github.com/haawklabs/afterstate/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://pkg.go.dev/github.com/haawklabs/afterstate/audit"><img src="https://pkg.go.dev/badge/github.com/haawklabs/afterstate/audit.svg" alt="Go Reference"></a>
+  <a href="https://www.bestpractices.dev/projects/19143"><img src="https://www.bestpractices.dev/projects/19143/badge" alt="OpenSSF Best Practices"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/haawklabs/afterstate"><img src="https://api.scorecard.dev/projects/github.com/haawklabs/afterstate/badge" alt="OpenSSF Scorecard"></a>
+</p>
 
 [Documentation](https://docs.haawklabs.com/afterstate/overview/) ([source](docs/README.md)) · [Releases](https://github.com/haawklabs/afterstate/releases) · [PyPI](https://pypi.org/project/haawklabs-afterstate/) · [Contributing](CONTRIBUTING.md)
 
