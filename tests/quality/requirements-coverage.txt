@@ -1,2 +1,2 @@
 # CPython 3.12 Linux x86_64 wheel used by the quality job.
-coverage==7.18.0 --hash=sha256:d1a1a25e4b1090df14e09d75f66d9d72540533861ddc1c42e496aa00a92a49155
+coverage==7.18.0 --hash=sha256:d1a1a25e4b1090df14e09d75f6d9d72540533861ddc1c42e496aa00a92a49155
