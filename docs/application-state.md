@@ -139,3 +139,10 @@ The fixture creates a private temporary directory, a synthetic marker and a rand
 A marker observation covers only the declared marker. Before reset, the example pins the directory and original result and checks its contents. A new process then opens the registered name independently. It inherits neither handle. A renamed result, replacement directory, failed read or lost handle cannot prove absence. Treat registration failures as a hold. Keep the workspace quiescent during registration and observation.
 
 The fixture models a local handoff between processes using the same account. Its marker is a stand-in for a validated reset verdict. In a scheduler, require a complete passing marker report for the current attempt and run the read with the successor's permissions. Hold on missing or uncertain evidence. The file check covers one name and one owned result. It cannot rule out copies, concurrent tampering or access through another service. Verified container disposal is a separate lifecycle requirement and does not establish removal from external stores. This example does not change the application schema or install a scheduler hook.
+
+## LangGraph SQLite collector
+
+The [runnable LangGraph example](../examples/langgraph/README.md) checks a
+registered set of checkpoint and write rows after deleting synthetic threads.
+It includes an omitted deletion, a deliberately injected partial deletion
+that leaves writes, a clean retry and a peer that resumes from its checkpoint.
