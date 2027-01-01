@@ -8,6 +8,7 @@ Install development tools using the pinned versions in the workflows. Add the Go
 | --- | --- | --- |
 | `make test` | Race-enabled unit and adversarial tests | Go, Linux tests also use Python and a shell |
 | `make coverage` | At least 85% statement coverage in `audit` | Go |
+| `sh tests/quality/integration_coverage.sh` | At least 80% pooled Go and Python statement coverage across unit, Docker, Inspect and Harbor suites (the CI coverage job) | Docker, pinned framework environments |
 | `make integration` | Required real Docker control manifest | Local Docker, Python |
 | `make clone` | Build pinned CRIU and run restored/fresh/reseeded controls | Local Linux Docker with fixture capabilities |
 | `make schemas` | Examples and JSON/JUnit/SARIF validation | Python jsonschema, access to pinned official schema |

@@ -94,3 +94,21 @@ func TestBoundedRegularRead(t *testing.T) {
 		t.Fatal("missing root confused with missing marker")
 	}
 }
+
+func TestWritePrivateFailedRenameRemovesTemporaryFile(t *testing.T) {
+	root := t.TempDir()
+	target := filepath.Join(root, "target")
+	if err := os.Mkdir(target, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := WritePrivate(root, "target", []byte("replacement")); err == nil {
+		t.Fatal("replaced a directory with a file")
+	}
+	entries, err := os.ReadDir(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != 1 || entries[0].Name() != "target" || !entries[0].IsDir() {
+		t.Fatalf("failed replacement left unexpected entries: %v", entries)
+	}
+}

@@ -2,7 +2,7 @@ GO ?= go
 PYTHON ?= python3
 GOLANGCI ?= golangci-lint
 
-.PHONY: build fmt vet lint test coverage fuzz schemas python python-package python-inspect python-harbor integration clone quality tidy workflows cross-build reproducible platform-inspect platform-harbor platform-langgraph
+.PHONY: build fmt vet lint test coverage coverage-overall coverage-docker build-coverage fuzz schemas python python-package python-inspect python-harbor integration clone quality tidy workflows cross-build reproducible platform-inspect platform-harbor platform-langgraph
 
 build:
 	CGO_ENABLED=0 $(GO) build -trimpath -buildvcs=false -o dist/afterstate ./cmd/afterstate
@@ -23,6 +23,29 @@ coverage:
 	mkdir -p dist
 	$(GO) test -coverprofile=dist/coverage.out ./audit
 	$(GO) tool cover -func=dist/coverage.out | awk '/^total:/ { if (($$3 + 0) < 85) exit 1; found=1 } END { if (!found) exit 1 }'
+
+# Keep the existing audit-only gate alongside the project-wide measurement.
+coverage-overall:
+	mkdir -p dist
+	$(GO) test -coverpkg=./... -covermode=set -coverprofile=dist/go-coverage.out ./...
+	export COVERAGE_FILE="$(CURDIR)/dist/python-coverage"; \
+	export PYTHONPATH="python/src$${PYTHONPATH:+:$$PYTHONPATH}"; \
+	set -e; \
+	$(PYTHON) -m coverage run --branch --source=python/src/afterstate -m unittest discover -s python/tests -q; \
+	$(PYTHON) -m coverage json -o dist/python-coverage.json
+	$(PYTHON) tests/quality/coverage_totals.py dist/go-coverage.out dist/python-coverage.json --minimum 62
+
+build-coverage:
+	CGO_ENABLED=0 $(GO) build -cover -covermode=atomic -trimpath -buildvcs=false -o dist/afterstate-cover ./cmd/afterstate
+
+coverage-docker: build-coverage
+	set -e; \
+	coverdir=$$(mktemp -d); \
+	trap 'find "$$coverdir" -depth -delete' EXIT; \
+	GOCOVERDIR="$$coverdir" $(PYTHON) tests/integration/docker.py --progress --binary dist/afterstate-cover > dist/docker-report.json; \
+	$(GO) tool covdata textfmt -i="$$coverdir" -o=dist/docker-host-coverage.out; \
+	test "$$(wc -l < dist/docker-host-coverage.out)" -gt 1; \
+	$(GO) tool cover -func=dist/docker-host-coverage.out
 
 fuzz:
 	$(GO) test ./audit -run='^$$' -fuzz='^FuzzDecodeEvidence$$' -fuzztime=10s -parallel=2

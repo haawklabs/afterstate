@@ -25,11 +25,11 @@ func name(id string, p audit.Probe) string {
 	return prefix + id + "-" + string(p)
 }
 
-func authorized(id string) error {
+func authorized(root, id string) error {
 	if !validID(id) {
 		return ErrGuest
 	}
-	b, err := safefile.ReadRegular("/afterstate", "owner", 32)
+	b, err := safefile.ReadRegular(root, "owner", 32)
 	if err != nil || string(b) != id {
 		return ErrGuest
 	}
@@ -71,8 +71,8 @@ func classifyError(err error) audit.State {
 	return audit.Broken
 }
 
-func inspectFile(m Manifest, r Resource) audit.State {
-	root, ok := roots[r.Probe]
+func inspectFile(m Manifest, r Resource, fileRoots map[audit.Probe]string) audit.State {
+	root, ok := fileRoots[r.Probe]
 	if !ok {
 		return audit.Broken
 	}

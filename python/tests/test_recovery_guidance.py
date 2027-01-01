@@ -3,15 +3,19 @@
 
 """Recovery commands remain private, argument-safe and ownership validated."""
 
+import io
+import json
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 
 from afterstate._admission import Gate
 from afterstate._journal import JournalError
-from afterstate.recovery import guidance, verify
+from afterstate._runtime import CleanupResult
+from afterstate.recovery import guidance, main, verify
 
 
 class GuidanceTests(unittest.TestCase):
@@ -31,6 +35,43 @@ class GuidanceTests(unittest.TestCase):
                 self.assertEqual(guidance(path)["action"], "verify_disposal")
             finally:
                 gate.close()
+
+
+class RecoveryCommandTests(unittest.TestCase):
+    def test_cli_exit_status_tracks_verification_and_recovery(self):
+        path = Path("fixture directory")
+        for action, result, code in (
+            ("verify", {"decision": "verified", "remaining": 0}, 0),
+            ("verify", {"decision": "failed", "remaining": 1}, 1),
+            ("verify", {"decision": "unknown", "remaining": 0}, 1),
+            ("recover", CleanupResult("complete", "complete"), 0),
+            ("recover", CleanupResult("error", "error"), 1),
+        ):
+            with (
+                self.subTest(action=action, result=result),
+                patch(f"afterstate.recovery.{action}", new=AsyncMock(return_value=result)) as run,
+                redirect_stdout(io.StringIO()) as out,
+                redirect_stderr(io.StringIO()) as diagnostics,
+            ):
+                self.assertEqual(main([action, str(path)]), code)
+                run.assert_awaited_once_with(path)
+                expected = (
+                    result
+                    if action == "verify"
+                    else {"status": result.status, "recovery": result.recovery}
+                )
+                self.assertEqual(json.loads(out.getvalue()), expected)
+                self.assertEqual(diagnostics.getvalue(), "")
+
+    def test_missing_journal_produces_fixed_diagnostic(self):
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            redirect_stdout(io.StringIO()) as out,
+            redirect_stderr(io.StringIO()) as diagnostics,
+        ):
+            self.assertEqual(main(["recover", str(Path(directory) / "missing")]), 2)
+            self.assertEqual(out.getvalue(), "")
+            self.assertEqual(diagnostics.getvalue(), "owned recovery or verification unavailable\n")
 
 
 class VerificationTests(unittest.IsolatedAsyncioTestCase):

@@ -146,6 +146,70 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
             ordinal, sample_uuid=f"sample-{ordinal}", epoch=1, container_name=identifier
         )
 
+    async def test_create_rejects_bad_inputs_before_writing_journal(self):
+        for field, value, diagnostic in (
+            ("image", "python:latest", "runtime_input_invalid"),
+            ("samples", [True], "runtime_input_invalid"),
+            ("samples", [1, "1"], "runtime_input_invalid"),
+            ("contract", [], "runtime_input_invalid"),
+            ("contract", dict(CONTRACT, operation="recreate"), "runtime_input_invalid"),
+            ("contract", dict(CONTRACT, rules=[]), "runtime_input_invalid"),
+            ("contract", dict(CONTRACT, rules=CONTRACT["rules"] * 2), "runtime_input_invalid"),
+            ("binary", self.root, "guest_binary_unavailable"),
+        ):
+            with self.subTest(field=field, value=value):
+                options = dict(image=IMAGE, samples=[1], contract=CONTRACT, binary=self.binary)
+                options[field] = value
+                root = self.root / "invalid"
+                with self.assertRaisesRegex(RuntimeFailure, f"^{diagnostic}$"):
+                    await Runtime.create(root, **options)
+                self.assertFalse(root.exists())
+
+    async def test_create_closes_journal_if_config_write_fails(self):
+        root = self.root / "partial"
+        write_private = Journal.write_private
+
+        def fail_config(journal, name, data):
+            if name.endswith("-compose.yaml"):
+                raise JournalError("config_failed")
+            return write_private(journal, name, data)
+
+        with patch.object(Journal, "write_private", autospec=True, side_effect=fail_config):
+            with self.assertRaisesRegex(JournalError, "config_failed"):
+                await Runtime.create(
+                    root, image=IMAGE, samples=[1], contract=CONTRACT, binary=self.binary
+                )
+        journal = Journal.open(root)
+        self.addCleanup(journal.close)
+        self.assertEqual(journal.state["attempts"], [])
+        self.assertEqual(journal.state["cleanup_status"], "pending")
+
+    async def test_malformed_container_policy_is_not_accepted(self):
+        for field, value in (("Mounts", None), ("Privileged", None), ("Privileged", 0)):
+            with self.subTest(field=field, value=value):
+                candidate = self.docker.allocate(self.runtime)
+                target = candidate if field == "Mounts" else candidate["HostConfig"]
+                target[field] = value
+                with self.assertRaisesRegex(RuntimeFailure, "^container_admission_failed$"):
+                    await self.runtime.bind(
+                        1, sample_uuid="sample-1", epoch=1, container_name=candidate["Id"]
+                    )
+                self.assertEqual(self.runtime.state["attempts"], [])
+                self.assertEqual(self.docker.removed, [])
+
+    async def test_callback_error_and_failure_recording_are_durable(self):
+        attempt = await self.bind()
+        self.runtime.record_callback(attempt, "error")
+        with self.assertRaisesRegex(RuntimeFailure, "^runtime_state_invalid$"):
+            self.runtime.record_callback(attempt, "complete")
+        with self.assertRaisesRegex(RuntimeFailure, "^runtime_input_invalid$"):
+            self.runtime.record_failure("unexpected")
+        for _ in range(2):
+            self.runtime.record_failure("callback_error")
+        state = json.loads((self.root / "run/journal.json").read_text())["state"]
+        self.assertEqual(state["failures"], ["callback_error"])
+        self.assertEqual(state["attempts"][0]["callback"], "error")
+
     async def test_pre_staging_ownership_confirmation_is_single_use(self):
         value = self.docker.allocate(self.runtime)
         token = self.runtime._plan(1)["token"]
@@ -247,6 +311,19 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await self.runtime.prepare(attempt, environment), observations)
         self.assertEqual(await self.runtime.observe(attempt, environment), observations)
         self.assertEqual(self.runtime.state["attempts"][0]["guest"], "prepared")
+        for malformed in ([], observations * 2, [{"probe": "tmp_visible", "state": "unknown"}]):
+            with self.subTest(observations=malformed):
+                environment.exec.side_effect = None
+                environment.exec.return_value = SimpleNamespace(
+                    returncode=0, stdout=json.dumps(malformed)
+                )
+                with self.assertRaisesRegex(RuntimeFailure, "^guest_observation_invalid$"):
+                    await self.runtime.observe(attempt, environment)
+        for malformed in ("not bytes", b" " * 65537, b'{"version":"afterstate/v1","id":"other"}'):
+            with self.subTest(length=len(malformed)):
+                environment.read_file.return_value = malformed
+                with self.assertRaisesRegex(RuntimeFailure, "^guest_manifest_invalid$"):
+                    await self.runtime.observe(attempt, environment)
         environment.read_file.return_value = manifest + b" "
         executed = environment.exec.call_count
         with self.assertRaisesRegex(RuntimeFailure, "guest_manifest_invalid"):
@@ -479,6 +556,52 @@ class DockerAdmissionTests(unittest.TestCase):
 
 
 class DaemonChecks(unittest.IsolatedAsyncioTestCase):
+    async def test_snapshot_and_daemon_use_selected_executable(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            docker = root / "docker"
+            docker.write_text(
+                "#!/bin/sh\n"
+                'if [ "$1" = "--host" ]; then\n'
+                f'    [ "$2" = "{runtime_module.ENDPOINT}" ] || exit 2\n'
+                "    shift 2\n"
+                "fi\n"
+                '[ "$1" = "info" ] || exit 3\n'
+                "printf 'fixture-daemon linux\\n'\n"
+            )
+            docker.chmod(0o700)
+            config = root / "config.json"
+            values = {
+                "PATH": directory,
+                "DOCKER_HOST": runtime_module.ENDPOINT,
+                "DOCKER_CONFIG": directory,
+            }
+            with patch.dict(os.environ, values, clear=True):
+                snapshot = runtime_module._snapshot()
+                self.assertEqual(snapshot["executable"], str(docker))
+                self.assertEqual(await runtime_module._daemon(snapshot), "fixture-daemon")
+                with self.assertRaisesRegex(RuntimeFailure, "^docker_operation_failed$"):
+                    await runtime_module._command(snapshot, "unsupported")
+                config.write_bytes(b"{}")
+                self.assertNotEqual(
+                    runtime_module._snapshot()["config_digest"], snapshot["config_digest"]
+                )
+                config.write_bytes(b" " * ((1 << 20) + 1))
+                with self.assertRaisesRegex(RuntimeFailure, "^docker_environment_invalid$"):
+                    runtime_module._snapshot()
+                docker.unlink()
+                with self.assertRaisesRegex(RuntimeFailure, "^docker_unavailable$"):
+                    runtime_module._snapshot()
+
+    async def test_daemon_rejects_invalid_identity_format(self):
+        for output in (b"\xff linux", b"daemon windows", b"daemon", b"a" * 257 + b" linux"):
+            with (
+                self.subTest(output=output),
+                patch.object(runtime_module, "_command", new=AsyncMock(return_value=output)),
+            ):
+                with self.assertRaisesRegex(RuntimeFailure, "^docker_identity_invalid$"):
+                    await runtime_module._daemon({})
+
     async def test_both_views_are_fresh_and_concurrent(self):
         for identity in ("first", "second"):
             await self.check_identity(identity)

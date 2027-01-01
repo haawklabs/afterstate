@@ -76,3 +76,96 @@ func TestApplicationReports(t *testing.T) {
 		}
 	}
 }
+
+func TestApplicationDecisionReportsDistinguishPredicateAndCleanup(t *testing.T) {
+	data, err := os.ReadFile("../examples/evidence/application-removed.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	base, err := DecodeApplicationEvidence(bytes.NewReader(data))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name, cleanup, reason, level string
+		state                        State
+		decision, predicate          Status
+		exit                         int
+	}{
+		{"pass", "complete", "owned_record_absent", "", Absent, Pass, Pass, 0},
+		{"fail", "complete", "owned_record_survives", "error", Matching, Fail, Fail, 1},
+		{"inconclusive", "complete", "access_denied", "warning", Denied, Inconclusive, Inconclusive, 3},
+		{"cleanup-failed", "error", "cleanup_failed", "error", Absent, Error, Pass, 2},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			e := base
+			e.Observed.Observations = []ApplicationObservation{{Continuity: "verified", State: tc.state}}
+			e.Cleanup.Status = tc.cleanup
+			outcome, err := EvaluateApplicationOutcome(e)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for name, write := range map[string]func(io.Writer, ApplicationOutcome) error{
+				"json": WriteApplicationDecisionJSON, "junit": WriteApplicationDecisionJUnit, "sarif": WriteApplicationDecisionSARIF,
+			} {
+				var out bytes.Buffer
+				if err := write(&out, outcome); err != nil {
+					t.Fatal(name, err)
+				}
+				for _, private := range []string{base.Store, base.Record, base.Prepared.Binding.Session, base.Prepared.Binding.Attempt, base.Prepared.Binding.Contract} {
+					if strings.Contains(out.String(), private) {
+						t.Fatalf("%s disclosed private binding", name)
+					}
+				}
+				switch name {
+				case "json":
+					var report struct {
+						Version   string
+						Status    Status
+						Reason    string
+						Predicate applicationFinding
+						Exit      int `json:"exit_code"`
+					}
+					if json.Unmarshal(out.Bytes(), &report) != nil || report.Version != ApplicationDecisionVersion ||
+						report.Status != tc.decision || report.Reason != tc.reason ||
+						report.Predicate.Status != tc.predicate || report.Exit != tc.exit {
+						t.Fatalf("wrong JSON decision: %s", &out)
+					}
+				case "junit":
+					var suite junitSuite
+					if xml.Unmarshal(out.Bytes(), &suite) != nil || suite.Tests != 1 || len(suite.Cases) != 1 {
+						t.Fatalf("wrong JUnit suite: %s", &out)
+					}
+					c := suite.Cases[0]
+					if (c.Failure != nil) != (tc.decision == Fail) || (c.Error != nil) != (tc.exit >= 2) ||
+						!strings.Contains(c.SystemOut, "predicate.status="+string(tc.predicate)+"\n") {
+						t.Fatalf("wrong JUnit decision: %s", &out)
+					}
+				case "sarif":
+					var report struct {
+						Runs []struct {
+							Results    []struct{ Level string }
+							Properties struct {
+								Status    Status
+								Predicate applicationFinding
+							}
+						}
+					}
+					if json.Unmarshal(out.Bytes(), &report) != nil || len(report.Runs) != 1 {
+						t.Fatalf("wrong SARIF runs: %s", &out)
+					}
+					run := report.Runs[0]
+					if run.Properties.Status != tc.decision || run.Properties.Predicate.Status != tc.predicate ||
+						(tc.level == "" && len(run.Results) != 0) ||
+						(tc.level != "" && (len(run.Results) != 1 || run.Results[0].Level != tc.level)) {
+						t.Fatalf("wrong SARIF decision: %s", &out)
+					}
+				}
+				out.Reset()
+				if write(&out, ApplicationOutcome{}) == nil || out.Len() != 0 {
+					t.Fatalf("%s emitted an invalid decision", name)
+				}
+			}
+		})
+	}
+}

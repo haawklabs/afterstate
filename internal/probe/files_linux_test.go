@@ -20,9 +20,7 @@ func TestFileObservationCornerCases(t *testing.T) {
 	for _, scenario := range []string{"matching", "append", "truncate", "mutate", "replace", "symlink", "absent", "denied", "reused_inode", "unknown_birth", "fifo", "directory"} {
 		t.Run(scenario, func(t *testing.T) {
 			root := t.TempDir()
-			old := roots["tmp_visible"]
-			roots["tmp_visible"] = root
-			defer func() { roots["tmp_visible"] = old }()
+			fileRoots := map[audit.Probe]string{"tmp_visible": root}
 			m := Manifest{ID: strings.Repeat("a", 32)}
 			marker := bytes.Repeat([]byte{1}, 32)
 			m.Hash = hash(marker)
@@ -97,7 +95,7 @@ func TestFileObservationCornerCases(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if state := inspectFile(m, r); state != want {
+			if state := inspectFile(m, r, fileRoots); state != want {
 				t.Fatalf("got %s want %s", state, want)
 			}
 		})
