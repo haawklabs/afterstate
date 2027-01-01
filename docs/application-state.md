@@ -17,9 +17,16 @@ The [Python client](../examples/python/client.py) accepts `application=True`. It
 
 ## Bind a check to the active attempt
 
-The offline command evaluates supplied evidence. It does not authenticate its source or detect replay of a complete, internally consistent prior document.
+Register the expected session, attempt, contract fingerprint, store and record before collection. Save the independent ledger entry as a JSON object with the required string fields `session`, `attempt`, `contract`, `store` and `record`. The `contract` field holds the 64-character lowercase hexadecimal fingerprint. Each other field is a 32-character lowercase hexadecimal alias. Do not construct the expected entry from the evidence being checked.
 
-An integration must register the expected session, attempt, contract fingerprint, store and record before collection. Go integrations pass that independent ledger entry to `audit.EvaluateApplicationFor`. Do not construct the expected entry from the document being checked. Other clients must enforce the equivalent comparison before invoking the CLI.
+```sh
+dist/afterstate evaluate-application \
+  --input evidence.json --expected expected.json
+```
+
+Either input can come from stdin by using `-` for its path. Use a file for at least one input. The command rejects an unreadable, invalid or mismatched ledger with exit code 2 and emits no report. Restrict access to both inputs. Go integrations can pass the ledger entry to `audit.EvaluateApplicationFor`.
+
+Without `--expected`, any internally consistent evidence can be evaluated, including evidence from a prior attempt. Binding to the active attempt rejects evidence registered to a different attempt. Collector authentication and replay detection within the same attempt are the integration's responsibility.
 
 Receipt observations separate store continuity from record state. A matching preparation, completed transition, verified store and observed absent record are necessary for removal to pass. A different store, unavailable query, denied access or missing observation cannot become a successful empty result. An altered marker still fails removal; a different record incarnation at the same key remains inconclusive.
 
