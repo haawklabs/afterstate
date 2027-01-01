@@ -535,10 +535,49 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  coverage:
+    name: Integration coverage
+    needs: quality
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      DOCKER_HOST: unix:///var/run/docker.sock
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: 1.27.5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: python-distribution
+          path: ${{ runner.temp }}/afterstate-consumer
+      - name: Install the framework environments and coverage
+        working-directory: ${{ runner.temp }}/afterstate-consumer
+        run: |
+          sha256sum --check SHA256SUMS
+          python -m pip install --only-binary=:all: --require-hashes -r dependencies/bootstrap.txt
+          for name in inspect harbor; do
+            python dependency_environment.py --environment "$RUNNER_TEMP/$name-venv" --requirements "dependencies/$name.txt" --report "dependency-audits/$name.json" --wheel haawklabs_afterstate-0.2.0-py3-none-any.whl
+          done
+          python dependency_environment.py --environment "$RUNNER_TEMP/recovery-venv" --requirements dependencies/base.txt --report dependency-audits/recovery.json --wheel haawklabs_afterstate-0.2.0-py3-none-any.whl
+          python -m venv "$RUNNER_TEMP/coverage-venv"
+          "$RUNNER_TEMP/coverage-venv/bin/python" -m pip install --only-binary=:all: --require-hashes -r "$GITHUB_WORKSPACE/tests/quality/requirements-coverage.txt"
+          docker --host "$DOCKER_HOST" pull python@sha256:d1f53c761efb83cc3c238a8ee02e85384c7482f2b282fcbc817e5a38e3d55cd7
+      - name: Enforce pooled statement coverage of every suite
+        run: |
+          CONSUMER="$RUNNER_TEMP/afterstate-consumer" PYTHON="$RUNNER_TEMP/coverage-venv/bin/python" \
+          INSPECT_PYTHON="$RUNNER_TEMP/inspect-venv/bin/python" HARBOR_PYTHON="$RUNNER_TEMP/harbor-venv/bin/python" \
+          RECOVERY_PYTHON="$RUNNER_TEMP/recovery-venv/bin/python" sh tests/quality/integration_coverage.sh
+
   required:
     name: Required checks
     if: always()
-    needs: [policy, unit, clone, docker, quality, python-consumer, inspect-consumer, harbor-consumer, admission-crash, framework]
+    needs: [policy, unit, clone, docker, quality, python-consumer, inspect-consumer, harbor-consumer, admission-crash, framework, coverage]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
@@ -554,6 +593,7 @@ jobs:
           HARBOR_CONSUMER: ${{ needs.harbor-consumer.result }}
           ADMISSION_CRASH: ${{ needs.admission-crash.result }}
           FRAMEWORK: ${{ needs.framework.result }}
+          COVERAGE: ${{ needs.coverage.result }}
         run: |
           test "$POLICY" = success
           test "$UNIT" = success
@@ -565,3 +605,4 @@ jobs:
           test "$HARBOR_CONSUMER" = success
           test "$ADMISSION_CRASH" = success
           test "$FRAMEWORK" = success
+          test "$COVERAGE" = success

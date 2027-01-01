@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 
 
-def go_counts(profile):
+def go_counts(profile, extra=()):
     mode, *blocks = profile.read_text().splitlines()
     if mode != "mode: set":
         raise ValueError("expected a Go set coverage profile")
@@ -22,6 +22,12 @@ def go_counts(profile):
             raise ValueError("inconsistent Go statement count")
         if int(hit):
             hits.add(location)
+    # Extra profiles only mark blocks of the main profile as covered.
+    for other in extra:
+        for block in other.read_text().splitlines()[1:]:
+            location, _, hit = block.rsplit(" ", 2)
+            if location in counts and int(hit):
+                hits.add(location)
     return sum(counts[location] for location in hits), sum(counts.values())
 
 
@@ -29,10 +35,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("go_profile", type=Path)
     parser.add_argument("python_report", type=Path)
+    parser.add_argument("--go-extra", type=Path, action="append", default=[])
     parser.add_argument("--minimum", type=int, required=True)
     args = parser.parse_args()
 
-    go_covered, go_total = go_counts(args.go_profile)
+    go_covered, go_total = go_counts(args.go_profile, args.go_extra)
     python = json.loads(args.python_report.read_text())["totals"]
     py_covered = python["covered_lines"]
     py_total = python["num_statements"]
