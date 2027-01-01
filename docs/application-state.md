@@ -93,6 +93,10 @@ A collector is trusted code responsible for its observations. It must verify sto
 
 Reset operations and cleanup must affect only owned fixtures. A separate peer should survive both. Browser storage, arbitrary backend APIs, other database engines and private lab systems require their own tested collectors. The evidence format alone is not proof of compatibility.
 
+## Local Azure Table collector
+
+The [runnable Azure Table example](../examples/azure-table/README.md) uses disposable GlobalStack workers to exercise reset and snapshot restore. It verifies exact registered keys, independently checks account and table identity, and confirms a separate peer survives. The live suite includes surviving records, a same-name replacement table, a wrong store, denied and unavailable reads, and incomplete cleanup.
+
 ## SQLite reference collector
 
 The [standard-library Python collector](../examples/python/sqlite_probe.py) creates a new private disposable database. It does not attach to an existing application database. Its `prepare()` method returns evidence and an independently registered expected binding; `observe()` reads the current marker. Call `evaluate_for()` only with the expected binding saved before the operation. Keep cleanup pending until owned fixture removal is independently verified.
