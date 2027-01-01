@@ -19,6 +19,9 @@ import (
 )
 
 func operational(ctx context.Context, args []string, in io.Reader, out, diagnostics io.Writer) int {
+	if args[0] == "inventory" {
+		return inventory(ctx, args[1:], out, diagnostics)
+	}
 	if strings.HasPrefix(args[0], "guest-") {
 		if len(args) != 1 {
 			return 2

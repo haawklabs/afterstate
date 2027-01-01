@@ -13,6 +13,7 @@ This page locates the authoritative contracts and interfaces. Start with the [qu
 | Inspect wrapper | [public API](../python/src/afterstate/inspect.py) | [Supported tasks, return values and cleanup](inspect.md) |
 | Harbor wrapper | [public API](../python/src/afterstate/harbor.py) | [Supported trials, transfers and admission](harbor.md) |
 | Live snapshots and metrics | [live module](../python/src/afterstate/live.py) | [Polling and metric semantics](live-admission.md#live-state-and-metrics) |
+| Docker leftover inventory | [Inventory command](docker-inventory.md) | Read-only counts for one externally coordinated run |
 | Verification and recovery | [recovery module](../python/src/afterstate/recovery.py) | [Ownership, guidance and recovery limits](live-admission.md#owned-recovery) |
 | Recovery measurements | [measurement module](../python/src/afterstate/measurement.py) | Opt-in fixed-size operation count/sum statistics |
 | Provider subprocess protocol | [adapter protocol](adapter-protocol.md) | Trusted adapters, completion, ownership and reconciliation |
