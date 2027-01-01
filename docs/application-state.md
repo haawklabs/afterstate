@@ -2,7 +2,7 @@
 
 Application evidence describes one owned synthetic database record. Its store identity is independent of the execution workspace. Recreating an agent workspace does not establish that a database row was removed.
 
-The separate `afterstate/application/v1` contract supports `reset` with `remove`, or `resume` with `retain`. It does not extend the OS probe vocabulary. Removal means that the registered logical record is absent at its key in the same verified store. It does not mean that database pages, logs, backups or replicas were erased.
+The separate `afterstate/application/v1` contract supports `reset` with `remove`, `resume` with `retain`, and `restore` with either `retain` or `remove`. It does not extend the OS probe vocabulary. Removal means that the registered logical record is absent at its key in the same verified store. It does not mean that database pages, logs, backups or replicas were erased.
 
 ## Evaluate supplied evidence
 
@@ -24,6 +24,23 @@ An integration must register the expected session, attempt, contract fingerprint
 Receipt observations separate store continuity from record state. A matching preparation, completed transition, verified store and observed absent record are necessary for removal to pass. A different store, unavailable query, denied access or missing observation cannot become a successful empty result. An altered marker still fails removal; a different record incarnation at the same key remains inconclusive.
 
 Cleanup is a separate required phase. Until cleanup completes, the report cannot establish final success, even if its individual record predicate passed. Public output contains fixed findings and counts. Store aliases, keys, markers and raw backend errors remain in private evidence.
+
+## Verify a snapshot restore
+
+Use an evaluator and application schema that both support the `restore` operation. Use a `restore` contract for each registered record that the workflow needs to check. For example, verify that a restore returns record A to its snapshot value and removes record B, which was added after that snapshot.
+
+1. Register separate expected bindings for A with `restore` and `retain`, and B with `restore` and `remove`. Use distinct record aliases and contract fingerprints. Verify A's original marker when capturing the snapshot baseline. Verify that B is absent at the snapshot point, then create B and verify its marker before restoring. To test rollback of a later edit, also verify a controlled change to A after saving the snapshot.
+2. Restore the same snapshot and verify that the operation completed. The collector must verify the snapshot identity, the store and the order of these events. Read committed state at each registered key in that store after restore. A must match its snapshot marker. B must be absent. A changed marker in a verified store fails retention. A surviving B with a changed marker still fails removal. Uncertain store or record identity yields an inconclusive result.
+3. Verify cleanup independently before finalizing either document. For each record, submit its own preparation, transition, observation and cleanup receipts. Use the snapshot baseline for A's preparation and B's confirmed insertion for B's preparation. Evaluate each document against its registered ledger entry and require two complete passing reports.
+
+```go
+retained, retainErr := audit.EvaluateApplicationFor(evidenceA, expectedA)
+removed, removeErr := audit.EvaluateApplicationFor(evidenceB, expectedB)
+verified := retainErr == nil && removeErr == nil &&
+    retained.ExitCode == 0 && removed.ExitCode == 0
+```
+
+The collector is responsible for registering every record required by the workflow. The evaluator checks the registered logical records supplied to it. Snapshot authentication, automatic record discovery and verification of physical erasure are outside the scope of these checks.
 
 ## Collector requirements
 

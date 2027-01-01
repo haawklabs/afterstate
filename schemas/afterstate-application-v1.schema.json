@@ -31,7 +31,8 @@
         "operation": {
           "enum": [
             "reset",
-            "resume"
+            "resume",
+            "restore"
           ]
         },
         "probe": {
@@ -62,6 +63,13 @@
             },
             "expectation": {
               "const": "retain"
+            }
+          }
+        },
+        {
+          "properties": {
+            "operation": {
+              "const": "restore"
             }
           }
         }
@@ -368,7 +376,8 @@
         "operation": {
           "enum": [
             "reset",
-            "resume"
+            "resume",
+            "restore"
           ]
         },
         "probe": {
@@ -446,6 +455,13 @@
             },
             "expectation": {
               "const": "retain"
+            }
+          }
+        },
+        {
+          "properties": {
+            "operation": {
+              "const": "restore"
             }
           }
         }

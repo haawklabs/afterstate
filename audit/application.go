@@ -11,6 +11,9 @@ import (
 const ApplicationVersion = "afterstate/application/v1"
 const DatabaseRecord Probe = "database_record"
 
+// Restore selects record evaluation after a snapshot restore.
+const Restore Operation = "restore"
+
 // ApplicationContract checks one registered logical record, not storage erasure.
 type ApplicationContract struct {
 	Version     string      `json:"version"`
@@ -20,7 +23,8 @@ type ApplicationContract struct {
 }
 
 func (c ApplicationContract) Validate() error {
-	valid := (c.Operation == Reset && c.Expectation == Remove) || (c.Operation == Resume && c.Expectation == Retain)
+	valid := (c.Operation == Reset || c.Operation == Restore) && c.Expectation == Remove ||
+		(c.Operation == Resume || c.Operation == Restore) && c.Expectation == Retain
 	if c.Version != ApplicationVersion || c.Probe != DatabaseRecord || !valid {
 		return ErrInvalid
 	}

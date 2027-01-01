@@ -105,6 +105,50 @@ def main():
         application_validator.validate(report)
         if report["exit_code"] != code:
             raise AssertionError("application client lost the audit outcome")
+    for expectation, accepted_state in (("retain", "matching"), ("remove", "absent")):
+        application["contract"].update(operation="restore", expectation=expectation)
+        fingerprint = hashlib.sha256(
+            json.dumps(application["contract"], separators=(",", ":")).encode()
+        ).hexdigest()
+        for phase in ("prepared", "transition", "observed", "cleanup"):
+            application[phase]["binding"]["contract"] = fingerprint
+        observation = application["observed"]["observations"][0]
+        for continuity, state, code, reason in (
+            ("verified", accepted_state, 0, None),
+            (
+                "verified",
+                "changed",
+                1,
+                "owned_marker_not_retained" if expectation == "retain" else "owned_record_survives",
+            ),
+            ("unknown", accepted_state, 3, "store_identity_uncertain"),
+        ):
+            observation.update(continuity=continuity, state=state)
+            application_validator.validate(application["contract"])
+            application_validator.validate(application)
+            for output in ("json", "junit", "sarif"):
+                result = subprocess.run(
+                    [str(binary), "evaluate-application", "--format", output],
+                    input=json.dumps(application).encode(),
+                    capture_output=True,
+                    timeout=15,
+                    check=False,
+                )
+                if result.returncode != code or result.stderr:
+                    raise AssertionError("restore evaluation lost the report or outcome")
+                if reason and reason.encode() not in result.stdout:
+                    raise AssertionError("restore evaluation lost the finding")
+                if output == "json":
+                    report = json.loads(result.stdout)
+                    application_validator.validate(report)
+                    if report["operation"] != "restore":
+                        raise AssertionError("restore operation lost in JSON report")
+                elif output == "junit":
+                    suite = ET.fromstring(result.stdout)
+                    if suite.tag != "testsuite":
+                        raise AssertionError("invalid restore JUnit report")
+                else:
+                    jsonschema.validate(json.loads(result.stdout), sarif)
     evidence = json.loads((ROOT / "examples/evidence/reset-clean.json").read_text())
     if client.evaluate(binary, evidence)["exit_code"] != 0:
         raise AssertionError("Python example failed")
