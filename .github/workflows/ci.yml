@@ -115,8 +115,8 @@ jobs:
         run: test "$(uname -m)" = "$EXPECTED_ARCHITECTURE"
       - name: Build guest binary
         run: make build
-      - name: Required lifecycle controls
-        run: python3 tests/integration/docker.py --progress --binary dist/afterstate > dist/docker-report.json
+      - name: Required lifecycle controls and host coverage
+        run: make coverage-docker
       - name: Required application record controls
         run: |
           python3 tests/quality/application_tests.py --binary dist/afterstate
@@ -126,6 +126,7 @@ jobs:
           name: docker-${{ matrix.runner }}
           path: |
             dist/docker-report.json
+            dist/docker-host-coverage.out
             dist/application-report.json
           if-no-files-found: error
           retention-days: 7
@@ -159,6 +160,11 @@ jobs:
           echo "$RUNNER_TEMP/quality-venv/bin" >> "$GITHUB_PATH"
       - name: Language, schema, fuzz and build checks
         run: make quality
+      - name: Enforce overall Go and Python statement coverage
+        run: |
+          python -m venv "$RUNNER_TEMP/coverage-venv"
+          "$RUNNER_TEMP/coverage-venv/bin/python" -m pip install --only-binary=:all: --require-hashes -r tests/quality/requirements-coverage.txt
+          make coverage-overall PYTHON="$RUNNER_TEMP/coverage-venv/bin/python"
       - name: Workflow validation
         run: make workflows
       - name: Dependency vulnerability scan

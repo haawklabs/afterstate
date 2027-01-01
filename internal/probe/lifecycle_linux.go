@@ -21,16 +21,22 @@ import (
 	"time"
 )
 
-func saveManifest(m Manifest) error {
+const guestRoot = "/afterstate"
+
+func saveManifest(root string, m Manifest) error {
 	b, err := json.Marshal(m)
 	if err != nil {
 		return err
 	}
-	return safefile.WritePrivate("/afterstate", "manifest.json", b)
+	return safefile.WritePrivate(root, "manifest.json", b)
 }
 
 func Prepare(id string) (Manifest, error) {
-	if err := authorized(id); err != nil {
+	return prepare(guestRoot, id, roots, launchHelper)
+}
+
+func prepare(root, id string, fileRoots map[audit.Probe]string, launch func(string, []byte) (Helper, error)) (Manifest, error) {
+	if err := authorized(root, id); err != nil {
 		return Manifest{}, err
 	}
 	marker := make([]byte, 32)
@@ -51,38 +57,14 @@ func Prepare(id string) (Manifest, error) {
 	if err != nil {
 		return m, ErrGuest
 	}
-	if err := os.MkdirAll("/root/.cache", 0700); err != nil {
-		return m, ErrGuest
-	}
-	for _, p := range audit.ProbeIDs() {
-		root, ok := roots[p]
-		if !ok {
-			continue
-		}
-		if p == "persistent_file" {
-			if _, err := os.Stat(root); os.IsNotExist(err) {
-				continue
-			}
-		}
-		r := Resource{Probe: p, State: audit.Matching}
-		f, err := safefile.Open(root, name(id, p), unix.O_RDWR|unix.O_CREAT|unix.O_EXCL, 0600)
-		if err == nil {
-			_, err = f.Write(marker)
-			if err == nil {
-				r.Identity, err = fileID(f)
-			}
-			closeErr := f.Close()
-			if err == nil {
-				err = closeErr
-			}
-		}
-		if err != nil {
-			r.State = classifyError(err)
-		}
-		m.Resources = append(m.Resources, r)
-		if err := saveManifest(m); err != nil {
+	if cache, ok := fileRoots["cache_visible"]; ok {
+		if err := os.MkdirAll(cache, 0700); err != nil {
 			return m, ErrGuest
 		}
+	}
+	save := func(current Manifest) error { return saveManifest(root, current) }
+	if err := prepareFiles(&m, marker, fileRoots, save); err != nil {
+		return m, err
 	}
 	r := Resource{Probe: "sysv_shm", State: audit.Matching}
 	m.Shmid, err = unix.SysvShmGet(unix.IPC_PRIVATE, 32, unix.IPC_CREAT|0600)
@@ -104,7 +86,7 @@ func Prepare(id string) (Manifest, error) {
 		r.State = classifyError(err)
 	}
 	m.Resources = append(m.Resources, r)
-	if err := saveManifest(m); err != nil {
+	if err := save(m); err != nil {
 		return m, ErrGuest
 	}
 	r = Resource{Probe: "posix_mqueue", State: audit.Matching}
@@ -123,31 +105,69 @@ func Prepare(id string) (Manifest, error) {
 		r.State = classifyError(err)
 	}
 	m.Resources = append(m.Resources, r)
-	if err := saveManifest(m); err != nil {
+	if err := save(m); err != nil {
 		return m, ErrGuest
 	}
-	m.Helper, err = launchHelper(id, marker)
+	m.Helper, err = launch(id, marker)
 	state := audit.Matching
 	if err != nil {
 		state = classifyError(err)
 	}
 	m.Resources = append(m.Resources, Resource{Probe: "unlinked_fd", State: state}, Resource{Probe: "helper_socket", State: state})
-	if err := saveManifest(m); err != nil {
+	if err := save(m); err != nil {
 		return m, ErrGuest
 	}
 	return m, nil
 }
 
+func prepareFiles(m *Manifest, marker []byte, fileRoots map[audit.Probe]string, save func(Manifest) error) error {
+	for _, p := range audit.ProbeIDs() {
+		root, ok := fileRoots[p]
+		if !ok {
+			continue
+		}
+		if p == "persistent_file" {
+			if _, err := os.Stat(root); os.IsNotExist(err) {
+				continue
+			}
+		}
+		r := Resource{Probe: p, State: audit.Matching}
+		f, err := safefile.Open(root, name(m.ID, p), unix.O_RDWR|unix.O_CREAT|unix.O_EXCL, 0600)
+		if err == nil {
+			_, err = f.Write(marker)
+			if err == nil {
+				r.Identity, err = fileID(f)
+			}
+			closeErr := f.Close()
+			if err == nil {
+				err = closeErr
+			}
+		}
+		if err != nil {
+			r.State = classifyError(err)
+		}
+		m.Resources = append(m.Resources, r)
+		if err := save(*m); err != nil {
+			return ErrGuest
+		}
+	}
+	return nil
+}
+
 func Load() (Manifest, error) {
+	return load(guestRoot)
+}
+
+func load(root string) (Manifest, error) {
 	var m Manifest
-	b, err := safefile.ReadRegular("/afterstate", "manifest.json", 65536)
+	b, err := safefile.ReadRegular(root, "manifest.json", 65536)
 	if err != nil || len(b) > 65536 {
 		return m, ErrGuest
 	}
 	if err := json.Unmarshal(b, &m); err != nil {
 		return m, ErrGuest
 	}
-	if err := authorized(m.ID); err != nil {
+	if err := authorized(root, m.ID); err != nil {
 		return m, err
 	}
 	if m.Version != audit.Version || len(m.Hash) != 64 || len(m.Resources) > len(audit.ProbeIDs()) {
@@ -157,6 +177,10 @@ func Load() (Manifest, error) {
 }
 
 func Inspect(m Manifest, recreated bool) []audit.Observation {
+	return inspect(m, recreated, roots)
+}
+
+func inspect(m Manifest, recreated bool, fileRoots map[audit.Probe]string) []audit.Observation {
 	result := []audit.Observation{}
 	ipc, ipcErr := os.Readlink("/proc/self/ns/ipc")
 	pidns, pidErr := os.Readlink("/proc/self/ns/pid")
@@ -212,7 +236,7 @@ func Inspect(m Manifest, recreated bool) []audit.Observation {
 					state = inspectHelper(m, r.Probe)
 				}
 			default:
-				state = inspectFile(m, r)
+				state = inspectFile(m, r, fileRoots)
 			}
 		}
 		result = append(result, audit.Observation{Probe: r.Probe, State: state})
@@ -242,31 +266,45 @@ func launchHelper(id string, marker []byte) (Helper, error) {
 	if err := cmd.Start(); err != nil {
 		return Helper{}, err
 	}
+	pid := cmd.Process.Pid
 	if err := cmd.Process.Release(); err != nil {
 		return Helper{}, err
 	}
+	return waitHelper(guestRoot, pid)
+}
+
+func waitHelper(root string, pid int) (Helper, error) {
 	for range 100 {
-		b, err := safefile.ReadRegular("/afterstate", "helper.json", 4096)
-		if err == nil {
-			var h Helper
-			if json.Unmarshal(b, &h) == nil && h.PID > 1 {
-				return h, nil
-			}
+		if h, err := readHelper(root, pid); err == nil {
+			return h, nil
 		}
 		time.Sleep(20 * time.Millisecond)
 	}
 	return Helper{}, ErrGuest
 }
 
+func readHelper(root string, pid int) (Helper, error) {
+	var h Helper
+	b, err := safefile.ReadRegular(root, "helper.json", 4096)
+	if err != nil || json.Unmarshal(b, &h) != nil || h.PID <= 1 || h.PID != pid {
+		return Helper{}, ErrGuest
+	}
+	return h, nil
+}
+
 func Hold(r io.Reader) error {
+	return hold(guestRoot, r)
+}
+
+func hold(root string, r io.Reader) error {
 	var input holdInput
 	if err := json.NewDecoder(io.LimitReader(r, 4096)).Decode(&input); err != nil {
 		return ErrGuest
 	}
-	if authorized(input.ID) != nil || len(input.Marker) != 32 {
+	if authorized(root, input.ID) != nil || len(input.Marker) != 32 {
 		return ErrGuest
 	}
-	f, err := safefile.Open("/afterstate", "unlinked-payload", unix.O_RDWR|unix.O_CREAT|unix.O_EXCL, 0600)
+	f, err := safefile.Open(root, "unlinked-payload", unix.O_RDWR|unix.O_CREAT|unix.O_EXCL, 0600)
 	if err != nil {
 		return err
 	}
@@ -278,7 +316,7 @@ func Hold(r io.Reader) error {
 	if err != nil {
 		return err
 	}
-	if err := os.Remove("/afterstate/unlinked-payload"); err != nil {
+	if err := os.Remove(filepath.Join(root, "unlinked-payload")); err != nil {
 		return err
 	}
 	l, err := net.Listen("tcp", "127.0.0.1:0")
@@ -300,7 +338,7 @@ func Hold(r io.Reader) error {
 	if err != nil {
 		return err
 	}
-	if err := safefile.WritePrivate("/afterstate", "helper.json", b); err != nil {
+	if err := safefile.WritePrivate(root, "helper.json", b); err != nil {
 		return err
 	}
 	for {
@@ -321,15 +359,19 @@ func Hold(r io.Reader) error {
 // FixtureReset is deliberately limited to known test files and the owned helper.
 // The enclosing disposable environment owns final IPC cleanup.
 func FixtureReset(m Manifest, hidden bool, kill bool) error {
-	if authorized(m.ID) != nil {
+	return fixtureReset(guestRoot, m, roots, hidden, kill)
+}
+
+func fixtureReset(root string, m Manifest, fileRoots map[audit.Probe]string, hidden, kill bool) error {
+	if authorized(root, m.ID) != nil {
 		return ErrGuest
 	}
 	for _, r := range m.Resources {
-		root, ok := roots[r.Probe]
+		root, ok := fileRoots[r.Probe]
 		if !ok || r.Probe == "shm_file" || r.Probe == "persistent_file" || (!hidden && strings.HasSuffix(string(r.Probe), "hidden")) {
 			continue
 		}
-		if inspectFile(m, r) != audit.Matching {
+		if inspectFile(m, r, fileRoots) != audit.Matching {
 			return ErrGuest
 		}
 		if err := os.Remove(filepath.Join(root, name(m.ID, r.Probe))); err != nil {

@@ -401,8 +401,8 @@ class Runtime:
                 raise ValueError
             if (
                 value["Config"]["Image"] != self._identity["image"]
-                or value["Mounts"]
-                or host["Privileged"]
+                or value["Mounts"] != []
+                or host["Privileged"] is not False
                 or host["NetworkMode"] != "none"
                 or host["PidMode"] not in {"", "private"}
                 or host["IpcMode"] not in {"private", "shareable"}

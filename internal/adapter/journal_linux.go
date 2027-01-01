@@ -80,7 +80,7 @@ func (s *Store) Read() (Journal, error) {
 	if audit.DecodeStrict(bytes.NewReader(b), &j) != nil {
 		return j, ErrJournal
 	}
-	if len(j.Token) != 32 || j.Version != "afterstate/journal/v1" || len(j.Engine) == 0 || len(j.Containers) > 16 || len(j.Volumes) > 4 {
+	if !validHex(j.Token, 32) || j.Version != "afterstate/journal/v1" || len(j.Engine) == 0 || len(j.Containers) > 16 || len(j.Volumes) > 4 {
 		return j, ErrJournal
 	}
 	return j, nil
