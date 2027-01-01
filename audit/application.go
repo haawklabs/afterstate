@@ -148,8 +148,14 @@ type ApplicationReport struct {
 // EvaluateApplication evaluates supplied evidence without authenticating its
 // source or checking that it belongs to the current workflow attempt.
 func EvaluateApplication(e ApplicationEvidence) (ApplicationReport, error) {
+	outcome, err := EvaluateApplicationOutcome(e)
+	return outcome.Report(), err
+}
+
+// EvaluateApplicationOutcome evaluates the record and the final application decision.
+func EvaluateApplicationOutcome(e ApplicationEvidence) (ApplicationOutcome, error) {
 	if e.Validate() != nil {
-		return ApplicationReport{}, ErrInvalid
+		return ApplicationOutcome{}, ErrInvalid
 	}
 	r := ApplicationReport{ToolVersion: ToolVersion, Version: ApplicationVersion, Evidence: "supplied", Operation: e.Contract.Operation, Probe: DatabaseRecord, Expectation: e.Contract.Expectation, Execution: "complete"}
 	r.Status, r.Reason = applicationObservation(e.Observed.Observations, e.Contract.Expectation, false)
@@ -157,6 +163,7 @@ func EvaluateApplication(e ApplicationEvidence) (ApplicationReport, error) {
 	if status != Pass && applicationSeverity(status) >= applicationSeverity(r.Status) {
 		r.Status, r.Reason = status, reason
 	}
+	predicate := applicationFinding{r.Status, r.Reason}
 	for _, receipt := range []ApplicationReceipt{e.Prepared, e.Transition, e.Observed} {
 		status, reason = Pass, ""
 		switch receipt.Status {
@@ -180,14 +187,28 @@ func EvaluateApplication(e ApplicationEvidence) (ApplicationReport, error) {
 	case r.Status == Fail:
 		r.ExitCode = 1
 	}
-	return r, nil
+	decision := applicationFinding{r.Status, r.Reason}
+	switch e.Cleanup.Status {
+	case "complete":
+	case "error":
+		decision = applicationFinding{Error, "cleanup_failed"}
+	default:
+		decision = applicationFinding{Error, "cleanup_incomplete"}
+	}
+	return ApplicationOutcome{report: r, decision: decision, predicate: predicate}, nil
 }
 
 func EvaluateApplicationFor(e ApplicationEvidence, expected ApplicationExpected) (ApplicationReport, error) {
+	outcome, err := EvaluateApplicationOutcomeFor(e, expected)
+	return outcome.Report(), err
+}
+
+// EvaluateApplicationOutcomeFor checks the binding against the active workflow ledger before evaluation.
+func EvaluateApplicationOutcomeFor(e ApplicationEvidence, expected ApplicationExpected) (ApplicationOutcome, error) {
 	if e.ValidateFor(expected) != nil {
-		return ApplicationReport{}, ErrInvalid
+		return ApplicationOutcome{}, ErrInvalid
 	}
-	return EvaluateApplication(e)
+	return EvaluateApplicationOutcome(e)
 }
 
 func applicationObservation(observations []ApplicationObservation, expectation Expectation, preflight bool) (Status, string) {

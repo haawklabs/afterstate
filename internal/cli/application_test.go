@@ -45,6 +45,11 @@ func TestApplicationCLI(t *testing.T) {
 			if code != expected || out.Len() == 0 || diagnostics.Len() != 0 {
 				t.Fatal("application CLI lost the report or outcome")
 			}
+			var explicitOut, explicitDiagnostics bytes.Buffer
+			explicitCode := Run(context.Background(), []string{"evaluate-application", "--format", format, "--report-version", "1"}, bytes.NewReader(payload), &explicitOut, &explicitDiagnostics)
+			if explicitCode != code || explicitDiagnostics.Len() != 0 || !bytes.Equal(explicitOut.Bytes(), out.Bytes()) {
+				t.Errorf("%s %s: explicit v1 changed the default report or outcome", state, format)
+			}
 			var boundOut, boundDiagnostics bytes.Buffer
 			boundCode := Run(context.Background(), []string{"evaluate-application", "--format", format, "--expected", ledgerPath}, bytes.NewReader(payload), &boundOut, &boundDiagnostics)
 			if boundCode != code || boundDiagnostics.Len() != 0 || !bytes.Equal(boundOut.Bytes(), out.Bytes()) {
@@ -99,5 +104,28 @@ func TestApplicationCLIExpectedFromStdin(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestApplicationCLIDecisionRejectsInvalidInputs(t *testing.T) {
+	for _, format := range []string{"json", "junit", "sarif"} {
+		for _, test := range []struct {
+			version   string
+			inputPath string
+			ledger    []string
+			want      string
+		}{
+			{"private-canary", "not-an-evidence-file", nil, "invalid command options"},
+			{"2", "not-an-evidence-file", []string{"--report-version=1"}, "invalid command options"},
+			{"2", "-", nil, "invalid application evidence"},
+			{"2", "../../examples/evidence/application-removed.json", []string{"--expected", "-"}, "invalid application expected binding"},
+		} {
+			args := []string{"evaluate-application", "--input", test.inputPath, "--report-version", test.version, "--format", format}
+			var out, diagnostics bytes.Buffer
+			code := Run(context.Background(), append(args, test.ledger...), strings.NewReader(`{"private-canary":0}`), &out, &diagnostics)
+			if code != 2 || out.Len() != 0 || diagnostics.String() != test.want+"\n" {
+				t.Errorf("%s: expected %q with no report", format, test.want)
+			}
+		}
 	}
 }

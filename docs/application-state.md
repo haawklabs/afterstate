@@ -15,6 +15,19 @@ The committed example is synthetic. Select `--format junit` or `--format sarif` 
 
 The [Python client](../examples/python/client.py) accepts `application=True`. It returns violations and incomplete results as reports; callers must inspect `exit_code`. Go callers can use `audit.DecodeApplicationEvidence` and `audit.EvaluateApplication`.
 
+## Use the final decision in CI
+
+Request report version 2 so CI can read one final decision that includes required cleanup. Use the expected ledger to bind the report to the active attempt.
+
+```sh
+dist/afterstate evaluate-application \
+  --input evidence.json --expected expected.json --report-version 2 --format junit
+```
+
+The [version 2 JSON report](../schemas/afterstate-application-report-v2.schema.json) has top-level `status`, `reason` and `exit_code` fields for the final decision. The nested `predicate` reports the record and preparation observations separately from operation and cleanup completion. For example, a passing record check with failed cleanup has a final status of `error`, a reason of `cleanup_failed` and exit code 2. Unknown or unsupported cleanup has reason `cleanup_incomplete` and the same exit code.
+
+JUnit uses one test case for the final decision and includes the predicate details in its output. SARIF records the final decision and predicate in the run properties and emits a finding for any non-passing decision. The exit code agrees across formats. Omit `--report-version` to use the version 1 report.
+
 ## Bind a check to the active attempt
 
 Register the expected session, attempt, contract fingerprint, store and record before collection. Save the independent ledger entry as a JSON object with the required string fields `session`, `attempt`, `contract`, `store` and `record`. The `contract` field holds the 64-character lowercase hexadecimal fingerprint. Each other field is a 32-character lowercase hexadecimal alias. Do not construct the expected entry from the evidence being checked.

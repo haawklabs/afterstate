@@ -14,6 +14,14 @@ func application(args []string, in io.Reader, out, diagnostics io.Writer) int {
 	f.SetOutput(io.Discard)
 	path := f.String("input", "-", "evidence JSON path, or - for stdin")
 	format := f.String("format", "json", "json, junit or sarif")
+	var reportVersion string
+	f.Func("report-version", "application report version, 1 (default) or 2", func(value string) error {
+		if reportVersion != "" || (value != "1" && value != "2") {
+			return audit.ErrInvalid
+		}
+		reportVersion = value
+		return nil
+	})
 	var expectedPath string
 	f.Func("expected", "expected binding JSON path, or - for stdin", func(value string) error {
 		if value == "" || expectedPath != "" {
@@ -41,9 +49,9 @@ func application(args []string, in io.Reader, out, diagnostics io.Writer) int {
 		_, _ = fmt.Fprintln(diagnostics, "invalid application evidence")
 		return 2
 	}
-	var report audit.ApplicationReport
+	var outcome audit.ApplicationOutcome
 	if expectedPath == "" {
-		report, err = audit.EvaluateApplication(evidence)
+		outcome, err = audit.EvaluateApplicationOutcome(evidence)
 		if err != nil {
 			_, _ = fmt.Fprintln(diagnostics, "invalid application evidence")
 			return 2
@@ -60,26 +68,43 @@ func application(args []string, in io.Reader, out, diagnostics io.Writer) int {
 		}
 		var expected audit.ApplicationExpected
 		if err = audit.DecodeStrict(in, &expected); err == nil {
-			report, err = audit.EvaluateApplicationFor(evidence, expected)
+			outcome, err = audit.EvaluateApplicationOutcomeFor(evidence, expected)
 		}
 		if err != nil {
 			_, _ = fmt.Fprintln(diagnostics, "invalid application expected binding")
 			return 2
 		}
 	}
-	switch *format {
-	case "json":
-		err = audit.WriteApplicationJSON(out, report)
-	case "junit":
-		err = audit.WriteApplicationJUnit(out, report)
-	case "sarif":
-		err = audit.WriteApplicationSARIF(out, report)
-	default:
-		err = audit.ErrInvalid
-	}
+	err = writeApplicationReport(out, outcome, *format, reportVersion)
 	if err != nil {
 		_, _ = fmt.Fprintln(diagnostics, "report output failed")
 		return 2
 	}
-	return report.ExitCode
+	return outcome.Report().ExitCode
+}
+
+func writeApplicationReport(out io.Writer, outcome audit.ApplicationOutcome, format, version string) error {
+	if version == "2" {
+		switch format {
+		case "json":
+			return audit.WriteApplicationDecisionJSON(out, outcome)
+		case "junit":
+			return audit.WriteApplicationDecisionJUnit(out, outcome)
+		case "sarif":
+			return audit.WriteApplicationDecisionSARIF(out, outcome)
+		default:
+			return audit.ErrInvalid
+		}
+	}
+	report := outcome.Report()
+	switch format {
+	case "json":
+		return audit.WriteApplicationJSON(out, report)
+	case "junit":
+		return audit.WriteApplicationJUnit(out, report)
+	case "sarif":
+		return audit.WriteApplicationSARIF(out, report)
+	default:
+		return audit.ErrInvalid
+	}
 }
