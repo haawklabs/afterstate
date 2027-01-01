@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 The Afterstate authors
+# SPDX-License-Identifier: Apache-2.0
+
 """External Docker transport faults scoped to one disposable acceptance run."""
 
 import json

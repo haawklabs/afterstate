@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Afterstate authors
+# SPDX-License-Identifier: Apache-2.0
+
 """Mandatory SQLite record controls and an actual Docker workspace recreation."""
 
 import argparse

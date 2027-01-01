@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 The Afterstate authors
 # SPDX-License-Identifier: Apache-2.0
 # Derived from haawklabs/flightrec docs/media/src/kit.py at
 # f84c12795d39b07de085cb28cc1e05416267d798.

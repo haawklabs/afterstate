@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Afterstate authors
+# SPDX-License-Identifier: Apache-2.0
+
 """Run an ordinary local Inspect task with a separate resume diagnostic."""
 
 import argparse

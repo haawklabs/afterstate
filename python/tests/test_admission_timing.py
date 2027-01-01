@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Afterstate authors
+# SPDX-License-Identifier: Apache-2.0
+
 """Timing must describe committed decisions without changing authority or outcomes."""
 
 import asyncio

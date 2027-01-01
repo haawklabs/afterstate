@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Afterstate authors
+# SPDX-License-Identifier: Apache-2.0
+
 """Harbor provider for fresh, exclusively owned offline Docker allocations."""
 
 import asyncio

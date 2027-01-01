@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Afterstate authors
+# SPDX-License-Identifier: Apache-2.0
+
 """Reject replay, unsafe projections and disposal false positives in workflow reports."""
 
 import copy

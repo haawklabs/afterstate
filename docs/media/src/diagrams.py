@@ -1,3 +1,4 @@
+# SPDX-FileCopyrightText: 2026 The Afterstate authors
 # SPDX-License-Identifier: Apache-2.0
 # Afterstate scenes use the adapted Flightrec drawing kit and component layout.
 # Modified: all lifecycle content and animations are specific to Afterstate.

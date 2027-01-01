@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Afterstate authors
+# SPDX-License-Identifier: Apache-2.0
+
 """Linux fixture for one registered result in a trusted, quiescent workspace."""
 
 import hashlib

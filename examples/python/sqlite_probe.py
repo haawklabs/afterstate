@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Afterstate authors
+# SPDX-License-Identifier: Apache-2.0
+
 """Reference collector for one synthetic record in a new, private SQLite fixture.
 
 This fixture never accepts an existing application database. A pass describes

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Afterstate authors
+# SPDX-License-Identifier: Apache-2.0
+
 """Validate actual Harbor trials while keeping task rewards separate from evidence."""
 
 import asyncio

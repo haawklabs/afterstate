@@ -8,7 +8,7 @@ Do not post credentials, raw checkpoint images, private journals or environment 
 
 ## Response
 
-The maintainer aims to acknowledge reports within two working days, but response times are not guaranteed. Validated reports are coordinated privately with the reporter, including a disclosure date and an advisory when appropriate. Reporter attribution is included only with consent.
+The maintainers aim to acknowledge reports within two working days, but response times are not guaranteed. Validated reports are coordinated privately with the reporter, including a disclosure date and an advisory when appropriate. Reporter attribution is included only with consent.
 
 ## Supported versions
 

@@ -34,5 +34,7 @@ Check the [compatibility matrix](compatibility.md) before integrating. The insta
 - [Inspect timing methodology](inspect-overhead.md) separates baseline, audit-only and enforced disposal measurements.
 - [Application-state evidence](application-state.md) describes a separate contract, including the SQLite reference collector.
 - [Safety and privacy](security.md) covers probe-level restrictions and the separate CRIU fixture.
+- [Security assurance case](assurance-case.md) and [security review](security-review.md) cover threats, safeguards and review limits.
+- [Project roadmap](../ROADMAP.md) lists priorities and scope for the next year.
 - [Dependency risk review](dependency-review.md) explains selected scanner findings, framework trust boundaries, and redistribution notices.
 - [Development](development.md) documents repository checks. [Reference map](reference.md) locates schemas, source APIs and result semantics.

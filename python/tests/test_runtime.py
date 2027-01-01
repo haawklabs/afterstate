@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Afterstate authors
+# SPDX-License-Identifier: Apache-2.0
+
 """Ownership and recovery controls without requiring a Docker daemon."""
 
 import asyncio

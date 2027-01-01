@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Afterstate authors
+# SPDX-License-Identifier: Apache-2.0
+
 """Cross-build targets and compare independent clean Linux binary rebuilds."""
 
 import argparse

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Afterstate authors
+# SPDX-License-Identifier: Apache-2.0
+
 """Serial owned Harbor trials with verified disposal before the next trial."""
 
 import asyncio

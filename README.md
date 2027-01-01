@@ -108,6 +108,7 @@ The [lab challenge matrix](docs/lab-challenges.md) maps reported lifecycle probl
 - [Adopting safely](docs/adoption-safety.md): trust, permissions, privacy and failure behavior.
 - [Recover after an interruption](docs/crash-recovery.md) and [troubleshooting](docs/troubleshooting.md).
 - [Reference map](docs/reference.md), [compatibility](docs/compatibility.md), and [safety and privacy](docs/security.md).
+- [Roadmap](ROADMAP.md), [security assurance case](docs/assurance-case.md), and [security review](docs/security-review.md).
 
 ## Development
 

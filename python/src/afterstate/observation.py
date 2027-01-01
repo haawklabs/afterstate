@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Afterstate authors
+# SPDX-License-Identifier: Apache-2.0
+
 """Non-authoritative observations of supplied disposal evidence."""
 
 from dataclasses import dataclass
