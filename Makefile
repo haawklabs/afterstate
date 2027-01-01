@@ -2,7 +2,7 @@ GO ?= go
 PYTHON ?= python3
 GOLANGCI ?= golangci-lint
 
-.PHONY: build fmt vet lint test coverage coverage-overall coverage-docker build-coverage fuzz schemas python python-package python-inspect python-harbor integration clone quality tidy workflows cross-build reproducible platform-inspect platform-harbor
+.PHONY: build fmt vet lint test coverage coverage-overall coverage-docker build-coverage fuzz schemas python python-package python-inspect python-harbor integration clone quality tidy workflows cross-build reproducible platform-inspect platform-harbor platform-langgraph
 
 build:
 	CGO_ENABLED=0 $(GO) build -trimpath -buildvcs=false -o dist/afterstate ./cmd/afterstate
@@ -85,6 +85,9 @@ python-inspect: build
 
 platform-inspect: build
 	$(PYTHON) tests/integration/platforms/inspect_runner.py --binary dist/afterstate
+
+platform-langgraph: build
+	$(PYTHON) tests/integration/langgraph_checkpoints.py --binary dist/afterstate
 
 platform-harbor: build
 	$(PYTHON) tests/integration/platforms/harbor_runner.py --binary dist/afterstate
