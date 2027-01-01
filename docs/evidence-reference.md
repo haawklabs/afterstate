@@ -21,6 +21,21 @@ The following table assumes successful marker preparation and completed lifecycl
 
 A changed marker does not prove that the original object was removed. A PID entry, boot identifier, clock change, or process exit alone does not prove live-service retention or complete disposal. Scope and verified resource identity remain necessary. [Safety and privacy](security.md) describes the owned probe boundaries.
 
+## Bundled lifecycle profiles
+
+| Profile | Operation | Expected evidence |
+| --- | --- | --- |
+| [`reset-files.json`](../profiles/reset-files.json) | `reset` | `remove` for six file probes: visible and hidden files in `/tmp`, `/var/tmp`, and the cache directory. |
+| [`reset-all.json`](../profiles/reset-all.json) | `reset` | `remove` for all 11 probes: the six file probes and the five checks below. |
+| [`recreate-all.json`](../profiles/recreate-all.json) | `recreate` | `remove` for the same 11 probes after recreation. |
+| [`resume-all.json`](../profiles/resume-all.json) | `resume` | `retain` for the same 11 probes after resumption. |
+
+The file-only profile leaves out the shared-memory file (`shm_file`), System V
+shared memory (`sysv_shm`), POSIX message queue (`posix_mqueue`), unlinked open
+file descriptor (`unlinked_fd`), and helper socket (`helper_socket`). Use it when
+you only need evidence about the six files. Its results provide no evidence about
+the five omitted resources.
+
 ## Preparation, transitions, and final cleanup
 
 Preparation must establish the original marker before a post-transition observation can satisfy a lifecycle rule. Unknown or unsupported receipts remain incomplete; execution errors remain errors. The [evaluator](../audit/evaluate.go) applies these phase checks to every finding. Structural inconsistencies are rejected by evidence validation before evaluation.
