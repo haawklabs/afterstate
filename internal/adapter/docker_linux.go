@@ -131,10 +131,28 @@ func (d *Docker) Recover(ctx context.Context) error {
 	if !validHex(d.journal.Token, 32) {
 		return ErrJournal
 	}
+	// A create that never returned may still complete in the daemon, so an empty
+	// inventory does not settle it. Only seeing the allocation does.
+	wanted := map[string]int{"allocating-source": 1, "allocating-destination": 2}[d.journal.Phase]
+	pending := len(d.journal.Containers) < wanted
 	for _, kind := range []string{"container", "volume"} {
 		ids, err := d.discover(ctx, kind)
 		if err != nil {
 			return err
+		}
+		recorded := &d.journal.Containers
+		if kind == "volume" {
+			recorded = &d.journal.Volumes
+		}
+		for _, id := range ids {
+			if pending && !slices.Contains(*recorded, id) {
+				// Persist the sighting first so a failed removal can be retried.
+				d.journal.Phase = "recovering"
+				if err := d.store.Write(d.journal); err != nil {
+					return err
+				}
+				pending = false
+			}
 		}
 		for _, id := range ids {
 			args := []string{kind, "rm"}
@@ -150,6 +168,13 @@ func (d *Docker) Recover(ctx context.Context) error {
 		if err != nil || len(remaining) != 0 {
 			return ErrCommand
 		}
+		// A container that arrives after its volume is gone recreates it without labels.
+		if pending && kind == "container" && len(d.journal.Volumes) > 0 {
+			return ErrCommand
+		}
+	}
+	if pending {
+		return ErrCommand
 	}
 	d.journal.Phase = "cleaned"
 	return d.store.Write(d.journal)

@@ -32,7 +32,7 @@ Use an environment containing the same Afterstate base package. The recovery com
 | `recover` | Validates ownership and attempts bounded cleanup, recording recovery separately |
 | A later `verify` | Checks the resulting state; does not authorize a new task |
 
-A verified absence result applies to the journal-owned allocations at that check. An unresolved allocation response can remain unknown even when the inventory is empty. An unavailable daemon can delay cleanup. Preserve the directory and resolve access or uncertainty; do not manufacture a passing result.
+A verified absence result applies to the journal-owned allocations at that check. An unresolved allocation response can remain unknown even when the inventory is empty. The Go Docker adapter does not mark a run cleaned while a create request that never returned has no sighted allocation, including a create that the daemon may have rejected; check the daemon, then run recovery again. A persistent run keeps its volume until then. An unavailable daemon can delay cleanup. Preserve the directory and resolve access or uncertainty; do not manufacture a passing result.
 
 ## When guidance is unavailable
 
