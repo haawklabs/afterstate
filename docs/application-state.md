@@ -1,6 +1,6 @@
 # Application record checks
 
-Application evidence describes one owned synthetic database record. Its store identity is independent of the execution workspace. Recreating an agent workspace does not establish that a database row was removed.
+Each application evidence document describes one owned synthetic database record. Its store identity is independent of the execution workspace. Recreating an agent workspace does not establish that a database row was removed.
 
 The separate `afterstate/application/v1` contract supports `reset` with `remove`, `resume` with `retain`, and `restore` with either `retain` or `remove`. It does not extend the OS probe vocabulary. Removal means that the registered logical record is absent at its key in the same verified store. It does not mean that database pages, logs, backups or replicas were erased.
 
@@ -51,16 +51,41 @@ Use an evaluator and application schema that both support the `restore` operatio
 
 1. Register separate expected bindings for A with `restore` and `retain`, and B with `restore` and `remove`. Use distinct record aliases and contract fingerprints. Verify A's original marker when capturing the snapshot baseline. Verify that B is absent at the snapshot point, then create B and verify its marker before restoring. To test rollback of a later edit, also verify a controlled change to A after saving the snapshot.
 2. Restore the same snapshot and verify that the operation completed. The collector must verify the snapshot identity, the store and the order of these events. Read committed state at each registered key in that store after restore. A must match its snapshot marker. B must be absent. A changed marker in a verified store fails retention. A surviving B with a changed marker still fails removal. Uncertain store or record identity yields an inconclusive result.
-3. Verify cleanup independently before finalizing either document. For each record, submit its own preparation, transition, observation and cleanup receipts. Use the snapshot baseline for A's preparation and B's confirmed insertion for B's preparation. Evaluate each document against its registered ledger entry and require two complete passing reports.
+3. Verify cleanup independently before finalizing either document. Submit separate preparation, transition, observation and cleanup receipts for each record. Use the snapshot baseline for A's preparation and B's confirmed insertion for B's preparation. Evaluate both documents together using the registered ledger.
 
-```go
-retained, retainErr := audit.EvaluateApplicationFor(evidenceA, expectedA)
-removed, removeErr := audit.EvaluateApplicationFor(evidenceB, expectedB)
-verified := retainErr == nil && removeErr == nil &&
-    retained.ExitCode == 0 && removed.ExitCode == 0
+## Evaluate a registered record set
+
+Register every required record before gathering evidence. Use an expected set with `version` set to `afterstate/application-set/v1`, an `operation` of `reset`, `resume` or `restore`, and a `records` array of single-record expected binding objects. All entries share the same session and attempt. Each store and record alias pair is unique. The workflow can register records in different logical stores.
+
+Supply a separate evidence set with the same `version` and a `records` array of complete [single-record evidence documents](../schemas/afterstate-application-v1.schema.json). The evaluator requires exactly one document per expected binding and checks each document's operation, fingerprint and receipts. Both inputs use closed JSON objects. They accept between 1 and 64 records and up to 1 MiB (1,048,576 bytes) of input combined, including whitespace. Use a file for at least one input. Either input can use `-` to read from stdin. Keep both inputs private.
+
+For the mixed restore above, `expected-a.json` and `expected-b.json` are the bindings recorded before collection. Assemble the ledger and the resulting evidence separately.
+
+```sh
+jq -s '{version:"afterstate/application-set/v1", operation:"restore", records:.}' \
+  expected-a.json expected-b.json > expected-set.json
+
+jq -s '{version:"afterstate/application-set/v1", records:.}' \
+  evidence-a.json evidence-b.json > evidence-set.json
+
+dist/afterstate evaluate-application-set \
+  --input evidence-set.json --expected expected-set.json
 ```
 
-The collector is responsible for registering every record required by the workflow. The evaluator checks the registered logical records supplied to it. Snapshot authentication, automatic record discovery and verification of physical erasure are outside the scope of these checks.
+CI can use the process exit code or the JSON report's `exit_code`. Each entry in the report's `records` array includes the probe, expectation, final status, reason, predicate and exit code. Reports follow the expected ledger order regardless of evidence order and omit all binding aliases, keys, marker contents and raw backend errors. A separate evaluator command accepts individual documents and supports its existing report formats.
+
+The set passes with exit code 0 only if all records pass and all required receipts are complete. Otherwise, the set uses the highest severity per-record status and reason in this order from highest to lowest.
+
+| Status | Exit code |
+| --- | --- |
+| `error` | 2 |
+| `inconclusive` | 3 |
+| `unsupported` | 3 |
+| `fail` | 1 |
+
+When several records have the same highest severity, the first one in the ledger supplies the reason. A surviving record scheduled for removal fails the set. Unknown observations and incomplete transitions produce incomplete decisions. Incomplete or failed cleanup produces an error even when the record's predicate passes. Invalid, missing, extra, duplicate or mismatched input exits 2 without producing a report.
+
+The ledger binds records to the coordinator's declared attempt and operation. The collector remains responsible for verifying that its receipts refer to the same completed transition and intended snapshot. The evaluator covers only the registered logical records.
 
 ## Collector requirements
 
