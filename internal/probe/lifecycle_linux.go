@@ -9,6 +9,7 @@ import (
 	"bytes"
 	"crypto/rand"
 	"encoding/json"
+	"errors"
 	"github.com/haawklabs/afterstate/audit"
 	"github.com/haawklabs/afterstate/internal/safefile"
 	"golang.org/x/sys/unix"
@@ -392,12 +393,17 @@ func fixtureReset(root string, m Manifest, fileRoots map[audit.Probe]string, hid
 		if err := unix.PidfdSendSignal(fd, unix.SIGKILL, nil, 0); err != nil {
 			return err
 		}
-		for range 100 {
-			_, state, err := processIdentity(dir)
-			if err != nil || state == "Z" || state == "X" {
+		// The handle is readable only once every thread has exited and released its sockets.
+		exited := []unix.PollFd{{Fd: int32(fd), Events: unix.POLLIN}}
+		for {
+			n, err := unix.Poll(exited, 1000)
+			if errors.Is(err, unix.EINTR) {
+				continue
+			}
+			if err == nil && n == 1 {
 				return nil
 			}
-			time.Sleep(10 * time.Millisecond)
+			break
 		}
 		return ErrGuest
 	}
