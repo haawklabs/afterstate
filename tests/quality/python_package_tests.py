@@ -38,7 +38,7 @@ temporary.replace(receipt)
 if sys.argv[1] == 'version':
     action = settings.get('version', 'valid')
     if action == 'valid':
-        print('afterstate 0.2.0')
+        print('afterstate 0.3.0')
         sys.exit(0)
 else:
     action = settings.get('action', 'report')
@@ -92,13 +92,13 @@ def inspect_wheel(wheel):
             if path.is_absolute() or ".." in path.parts:
                 raise AssertionError("unsafe wheel member")
             package = name.startswith("afterstate/") and path.suffix == ".py"
-            metadata = name.startswith("haawklabs_afterstate-0.2.0.dist-info/")
+            metadata = name.startswith("haawklabs_afterstate-0.3.0.dist-info/")
             if not (package or metadata):
                 raise AssertionError("unexpected wheel content")
             if any(part in {"tests", "examples", "__pycache__"} for part in path.parts):
                 raise AssertionError("fixture or generated content in wheel")
         metadata = BytesParser().parsebytes(archive.read(metadata_names[0]))
-        if metadata["Name"] != "haawklabs-afterstate" or metadata["Version"] != "0.2.0":
+        if metadata["Name"] != "haawklabs-afterstate" or metadata["Version"] != "0.3.0":
             raise AssertionError("incorrect distribution identity")
         if (
             sorted(metadata.get_all("Requires-Dist") or [])
@@ -123,7 +123,7 @@ def extract_sdist(sdist, destination):
                 path.is_absolute()
                 or ".." in path.parts
                 or member.name in seen
-                or path.parts[0] != "haawklabs_afterstate-0.2.0"
+                or path.parts[0] != "haawklabs_afterstate-0.3.0"
                 or not member.isfile()
                 or member.size > 1048576
             ):
@@ -144,7 +144,7 @@ def extract_sdist(sdist, destination):
             target = destination / path
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(archive.extractfile(member).read())
-    return destination / "haawklabs_afterstate-0.2.0"
+    return destination / "haawklabs_afterstate-0.3.0"
 
 
 class InstalledClientTests(unittest.TestCase):
@@ -226,7 +226,7 @@ class InstalledClientTests(unittest.TestCase):
 
     def test_real_core_outcomes_and_properties(self):
         self.assertEqual(self.client.binary, self.binary)
-        self.assertEqual(self.client.core_version, "0.2.0")
+        self.assertEqual(self.client.core_version, "0.3.0")
         with self.assertRaises(AttributeError):
             self.client.binary = self.root
         for outcome, (evidence, expected) in self.reports.items():
@@ -318,7 +318,7 @@ class InstalledClientTests(unittest.TestCase):
         mutations = []
         for key, bad_values in {
             "version": [None, "afterstate/v2"],
-            "tool_version": ["0.2.0-dev"],
+            "tool_version": ["0.3.0-dev"],
             "evidence": ["verified"],
             "operation": ["clone", {}, False],
             "exit_code": [True, 0.0, -1, 4, 1],

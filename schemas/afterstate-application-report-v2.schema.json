@@ -10,7 +10,7 @@
     "expectation", "status", "reason", "predicate", "exit_code"
   ],
   "properties": {
-    "tool_version": {"const": "0.2.0"},
+    "tool_version": {"const": "0.3.0"},
     "version": {"const": "afterstate/application-report/v2"},
     "evidence_version": {"const": "afterstate/application/v1"},
     "evidence": {"const": "supplied"},

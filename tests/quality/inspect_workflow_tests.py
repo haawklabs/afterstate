@@ -39,7 +39,7 @@ def passing_cases():
             counts[status] += 1
         report = {
             "version": "afterstate/v1",
-            "tool_version": "0.2.0",
+            "tool_version": "0.3.0",
             "evidence": "supplied",
             "operation": "reset" if expectation == "remove" else "resume",
             "exit_code": code,

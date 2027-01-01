@@ -53,7 +53,7 @@ def validate(report: object, returncode: int) -> bool:
     if type(report) is not dict or set(report) != fields:
         return False
     if (
-        report["tool_version"] != "0.2.0"
+        report["tool_version"] != "0.3.0"
         or report["version"] != "afterstate/v1"
         or report["evidence"] != "supplied"
         or report["operation"] not in ("reset", "resume", "recreate")

@@ -4,10 +4,14 @@
 | --- | --- | --- |
 | Offline reset evaluation | Linux, macOS, Windows | Native Go tests in CI |
 | Offline process-clone evaluation | Linux, macOS, Windows | Native Go tests in CI |
-| Offline application record evaluation | Linux, macOS, Windows | Native Go tests, strict separate schema and report-format checks |
+| Offline application record and record-set evaluation | Linux, macOS, Windows | Native Go tests and report-format checks |
 | SQLite reference collector | New owned disposable database on Linux amd64/arm64 | [Application controls](application-state.md#sqlite-reference-collector) in native Docker jobs |
 | JSON, JUnit, SARIF | Same controller targets | Schema and parser checks |
 | Docker orchestration and recovery | Linux amd64/arm64, local Unix engine | Native Docker scenario manifest |
+| [Docker leftover inventory](docker-inventory.md) | Linux amd64/arm64, explicit local Unix engine, externally labelled resources | Local Docker controls and Go tests |
+| [Azure Table example](../examples/azure-table/README.md) | Disposable local GlobalStack 0.2.0 workers, Node.js 22 | Reset and snapshot restore controls on registered records |
+| [LangGraph SQLite example](../examples/langgraph/README.md) | Linux, Python 3.12, pinned SQLite checkpointer | Omitted and partial deletion, retry and peer continuation controls |
+| [OpenHands](../examples/openhands/README.md) and [SWE-bench Lite](../examples/swebench/README.md) examples | Pinned local Docker fixtures with externally labelled resources | Workspace or grading controls and leftover inventory |
 | Executable adapters | Linux, trusted executable with reconciliation | Protocol and failure-injection tests |
 | Guest probes | Linux amd64/arm64 | Required syscall/namespace access; explicit unavailable results |
 | Actual CRIU restoration | Pinned Linux fixture, initially amd64 | Successful dump, four distinct continuations and controls |
