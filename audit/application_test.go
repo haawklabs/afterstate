@@ -37,6 +37,44 @@ func checkedApplication(t *testing.T, e ApplicationEvidence, want Status, code i
 	return r
 }
 
+func TestApplicationRestoreContracts(t *testing.T) {
+	for _, expectation := range []Expectation{Retain, Remove} {
+		t.Run(string(expectation), func(t *testing.T) {
+			e, original := applicationFixture(t, expectation)
+			e.Contract.Operation = Restore
+			expected := original
+			var err error
+			expected.Contract, err = e.Contract.Fingerprint()
+			if err != nil || expected.Contract == original.Contract {
+				t.Fatal("restore contract must have its own fingerprint")
+			}
+			for _, r := range []*ApplicationReceipt{&e.Prepared, &e.Transition, &e.Observed, &e.Cleanup} {
+				r.Binding.Contract = expected.Contract
+			}
+			report, err := EvaluateApplicationFor(e, expected)
+			if err != nil || report.Operation != Restore || report.Status != Pass || report.Execution != "complete" || report.ExitCode != 0 {
+				t.Fatal("bound restore evaluation did not pass")
+			}
+			if _, err := EvaluateApplicationFor(e, original); err == nil {
+				t.Fatal("restore accepted ledger for a different operation")
+			}
+			e.Cleanup.Status = "unknown"
+			if report := checkedApplication(t, e, Pass, 2); report.Execution != "error" {
+				t.Fatal("restore passed without verified cleanup")
+			}
+		})
+	}
+
+	invalidApplication := ApplicationContract{ApplicationVersion, Restore, DatabaseRecord, Observe}
+	if invalidApplication.Validate() == nil {
+		t.Fatal("restore accepted an unsupported application expectation")
+	}
+	invalidOS := Contract{Version, Restore, []Rule{{"tmp_visible", Remove}}}
+	if invalidOS.Validate() == nil {
+		t.Fatal("restore was accepted by the OS lifecycle contract")
+	}
+}
+
 func TestApplicationObservationTruthTables(t *testing.T) {
 	states := []State{Matching, Changed, Absent, Replaced, Denied, Unavailable, Broken}
 	for _, expectation := range []Expectation{Remove, Retain} {
