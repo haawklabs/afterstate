@@ -34,6 +34,7 @@ Check the [compatibility matrix](compatibility.md) before integrating. The insta
 - [Installed Inspect validation](inspect-validation.md) and [platform validation](platform-validation.md) describe actual framework tests and their limitations.
 - [Inspect timing methodology](inspect-overhead.md) separates baseline, audit-only and enforced disposal measurements.
 - [Application-state evidence](application-state.md) describes a separate contract, including the SQLite reference collector.
+- [SWE-bench Lite example](../examples/swebench/README.md) verifies a native reference-patch grade and Docker cleanup on a fresh retry.
 - [Safety and privacy](security.md) covers probe-level restrictions and the separate CRIU fixture.
 - [Dependency risk review](dependency-review.md) explains selected scanner findings, framework trust boundaries, and redistribution notices.
 - [Development](development.md) documents repository checks. [Reference map](reference.md) locates schemas, source APIs and result semantics.
