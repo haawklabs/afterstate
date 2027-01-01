@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/haawklabs/afterstate/schemas/afterstate-application-report-v2.schema.json",
+  "title": "Afterstate application decision report",
+  "description": "One final application decision including required cleanup. Predicate fields describe the record and preparation observations.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tool_version", "version", "evidence_version", "evidence", "operation", "probe",
+    "expectation", "status", "reason", "predicate", "exit_code"
+  ],
+  "properties": {
+    "tool_version": {"const": "0.2.0"},
+    "version": {"const": "afterstate/application-report/v2"},
+    "evidence_version": {"const": "afterstate/application/v1"},
+    "evidence": {"const": "supplied"},
+    "operation": {"enum": ["reset", "resume", "restore"]},
+    "probe": {"const": "database_record"},
+    "expectation": {"enum": ["remove", "retain"]},
+    "status": {"type": "string"},
+    "reason": {"type": "string"},
+    "predicate": {
+      "$ref": "#/$defs/finding",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reason"],
+      "properties": {
+        "status": {"type": "string"},
+        "reason": {
+          "not": {
+            "enum": [
+              "cleanup_failed", "cleanup_incomplete", "execution_failed",
+              "execution_incomplete", "operation_unsupported"
+            ]
+          }
+        }
+      }
+    },
+    "exit_code": {"type": "integer"}
+  },
+  "oneOf": [
+    {"properties": {"operation": {"const": "reset"}, "expectation": {"const": "remove"}}},
+    {"properties": {"operation": {"const": "resume"}, "expectation": {"const": "retain"}}},
+    {"properties": {"operation": {"const": "restore"}}}
+  ],
+  "allOf": [
+    {"$ref": "#/$defs/finding"},
+    {
+      "oneOf": [
+        {"properties": {"status": {"const": "pass"}, "exit_code": {"const": 0}}},
+        {"properties": {"status": {"const": "fail"}, "exit_code": {"const": 1}}},
+        {"properties": {"status": {"const": "error"}, "exit_code": {"const": 2}}},
+        {"properties": {"status": {"enum": ["unsupported", "inconclusive"]}, "exit_code": {"const": 3}}}
+      ]
+    },
+    {
+      "if": {"properties": {"status": {"const": "pass"}}},
+      "then": {"properties": {"predicate": {"properties": {"status": {"const": "pass"}}}}}
+    },
+    {
+      "if": {"properties": {"status": {"const": "fail"}}},
+      "then": {"properties": {"predicate": {"properties": {"status": {"const": "fail"}}}}}
+    }
+  ],
+  "$defs": {
+    "finding": {
+      "oneOf": [
+        {
+          "properties": {
+            "status": {"const": "pass"},
+            "reason": {"enum": ["owned_record_absent", "owned_marker_retained"]}
+          }
+        },
+        {
+          "properties": {
+            "status": {"const": "fail"},
+            "reason": {"enum": ["owned_record_survives", "owned_marker_not_retained"]}
+          }
+        },
+        {
+          "properties": {
+            "status": {"const": "error"},
+            "reason": {
+              "enum": [
+                "preflight_failed", "execution_failed", "probe_failed", "store_probe_failed",
+                "cleanup_failed", "cleanup_incomplete"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "status": {"const": "inconclusive"},
+            "reason": {
+              "enum": [
+                "preflight_missing", "preflight_unobservable", "execution_incomplete",
+                "observation_missing", "identity_uncertain", "access_denied",
+                "store_identity_uncertain", "store_access_denied"
+              ]
+            }
+          }
+        },
+        {
+          "properties": {
+            "status": {"const": "unsupported"},
+            "reason": {"enum": ["probe_unsupported", "operation_unsupported", "store_unsupported"]}
+          }
+        }
+      ]
+    }
+  }
+}

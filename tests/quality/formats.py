@@ -32,6 +32,112 @@ def check_identifier_patterns(node):
             check_identifier_patterns(value)
 
 
+def check_application_decisions(binary, sarif):
+    schema = json.loads((ROOT / "schemas/afterstate-application-report-v2.schema.json").read_text())
+    jsonschema.Draft202012Validator.check_schema(schema)
+    validator = jsonschema.Draft202012Validator(schema)
+    evidence = json.loads((ROOT / "examples/evidence/application-removed.json").read_text())
+    binding = evidence["prepared"]["binding"]
+    private = [binding[key] for key in ("session", "attempt", "contract", "store", "record")]
+    absent = ("pass", "owned_record_absent")
+    survives = ("fail", "owned_record_survives")
+    denied = ("inconclusive", "access_denied")
+    unavailable = ("unsupported", "probe_unsupported")
+    broken = ("error", "probe_failed")
+    for state, transition, cleanup, record, decision, code in (
+        ("absent", "complete", "complete", absent, absent, 0),
+        ("matching", "complete", "complete", survives, survives, 1),
+        ("denied", "complete", "complete", denied, denied, 3),
+        ("unsupported", "complete", "complete", unavailable, unavailable, 3),
+        ("error", "complete", "complete", broken, broken, 2),
+        ("absent", "error", "complete", absent, ("error", "execution_failed"), 2),
+        ("absent", "complete", "error", absent, ("error", "cleanup_failed"), 2),
+        ("matching", "complete", "unknown", survives, ("error", "cleanup_incomplete"), 2),
+        ("error", "error", "unsupported", broken, ("error", "cleanup_incomplete"), 2),
+    ):
+        evidence["observed"]["observations"][0]["state"] = state
+        evidence["transition"]["status"] = transition
+        evidence["cleanup"]["status"] = cleanup
+        status, reason = decision
+        expected_predicate = {"status": record[0], "reason": record[1]}
+        for output in ("json", "junit", "sarif"):
+            result = subprocess.run(
+                [str(binary), "evaluate-application", "--report-version", "2", "--format", output],
+                input=json.dumps(evidence).encode(),
+                capture_output=True,
+                timeout=15,
+                check=False,
+            )
+            if (
+                result.returncode != code
+                or result.stderr
+                or any(value.encode() in result.stdout for value in private)
+            ):
+                raise AssertionError(
+                    "application decision lost the outcome or disclosed the binding"
+                )
+            if output == "json":
+                report = json.loads(result.stdout)
+                validator.validate(report)
+                if (
+                    report["status"],
+                    report["reason"],
+                    report["predicate"],
+                    report["exit_code"],
+                ) != (status, reason, expected_predicate, code):
+                    raise AssertionError("invalid final JSON decision")
+                for invalid in (
+                    {**report, "exit_code": 0 if code else 2},
+                    {**report, "status": "pass", "exit_code": 0, "reason": "cleanup_failed"},
+                    {**report, "status": "pass", "exit_code": 0, "reason": "probe_failed"},
+                    {
+                        **report,
+                        "status": "pass",
+                        "reason": "owned_record_absent",
+                        "exit_code": 0,
+                        "predicate": {"status": "fail", "reason": "owned_record_survives"},
+                    },
+                    {**report, "predicate": {"status": "error", "reason": "cleanup_failed"}},
+                    {**report, "raw_receipts": evidence},
+                ):
+                    if validator.is_valid(invalid):
+                        raise AssertionError("schema accepted an invalid final decision")
+            elif output == "junit":
+                suite = ET.fromstring(result.stdout)
+                cases = suite.findall("testcase")
+                if suite.tag != "testsuite" or len(cases) != 1:
+                    raise AssertionError("JUnit must contain one final decision")
+                diagnostics = dict(
+                    line.split("=", 1) for line in cases[0].findtext("system-out").splitlines()
+                )
+                if diagnostics != {
+                    "status": status,
+                    "reason": reason,
+                    "exit_code": str(code),
+                    "predicate.status": record[0],
+                    "predicate.reason": record[1],
+                }:
+                    raise AssertionError("invalid final JUnit decision")
+                assert int(suite.attrib["failures"]) == (code == 1)
+                assert int(suite.attrib["errors"]) == (code in (2, 3))
+                assert int(suite.attrib["skipped"]) == 0
+            else:
+                document = json.loads(result.stdout)
+                jsonschema.validate(document, sarif)
+                run = document["runs"][0]
+                properties = run["properties"]
+                if (properties["status"], properties["reason"], properties["predicate"]) != (
+                    status,
+                    reason,
+                    expected_predicate,
+                ):
+                    raise AssertionError("invalid final SARIF decision")
+                assert run["invocations"][0]["exitCode"] == code
+                assert len(run["results"]) == (code != 0)
+                if code != 0:
+                    assert run["results"][0]["message"]["text"] == reason
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--binary", type=Path, required=True)
@@ -53,6 +159,7 @@ def main():
     if hashlib.sha256(data).hexdigest() != source["sha256"]:
         raise AssertionError("official SARIF schema identity changed")
     sarif = json.loads(data)
+    check_application_decisions(binary, sarif)
     for path in (ROOT / "profiles").glob("*.json"):
         validator.validate(json.loads(path.read_text()))
     for filename, command, document_validator in [
