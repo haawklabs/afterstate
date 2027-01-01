@@ -163,6 +163,10 @@ func testGuestLifecycle(t *testing.T, withHelper bool) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	var birth unix.Statx_t
+	if err := unix.Statx(unix.AT_FDCWD, root, 0, unix.STATX_BTIME, &birth); err != nil || birth.Mask&unix.STATX_BTIME == 0 {
+		t.Skip("filesystem does not report birth time")
+	}
 	saved, err := load(root)
 	if err != nil || !slices.Equal(saved.Resources, m.Resources) || saved.Helper != m.Helper || saved.Hash != m.Hash {
 		t.Fatalf("saved manifest differs: %v", err)
@@ -271,6 +275,11 @@ func TestFixtureResetSignalsOnlyRecordedHelper(t *testing.T) {
 	m := Manifest{ID: id, Helper: Helper{PID: cmd.Process.Pid, Start: start + "0"}}
 	if err := fixtureReset(root, m, nil, false, true); !errors.Is(err, unix.ESTALE) {
 		t.Fatalf("stale helper reset returned %v", err)
+	}
+	time.Sleep(100 * time.Millisecond)
+	var alive unix.WaitStatus
+	if pid, err := unix.Wait4(cmd.Process.Pid, &alive, unix.WNOHANG, nil); err != nil || pid != 0 {
+		t.Fatalf("stale helper reset ended the process: %v, %v", pid, err)
 	}
 	m.Helper.Start = start
 	if err := fixtureReset(root, m, nil, false, true); err != nil {

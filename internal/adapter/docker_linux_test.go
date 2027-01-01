@@ -317,8 +317,16 @@ func TestDockerFailureRetainsOnlyUnresolvedRecovery(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
+			want := "cleaned"
+			if stage == "volume-create" {
+				// The create never returned and no volume was sighted.
+				want = "allocating-source"
+				if err := d.Recover(t.Context()); err == nil {
+					t.Fatal("unreturned create recorded as cleaned")
+				}
+			}
 			journal, err := d.store.Read()
-			if err != nil || journal.Phase != "cleaned" {
+			if err != nil || journal.Phase != want {
 				t.Fatalf("cleanup was not persisted: %s, %v", journal.Phase, err)
 			}
 		})

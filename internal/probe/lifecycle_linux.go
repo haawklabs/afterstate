@@ -258,6 +258,10 @@ func launchHelper(id string, marker []byte) (Helper, error) {
 	if err != nil {
 		return Helper{}, err
 	}
+	// A restarted container can keep the file and reuse the PID.
+	if err := os.Remove(filepath.Join(guestRoot, "helper.json")); err != nil && !os.IsNotExist(err) {
+		return Helper{}, ErrGuest
+	}
 	cmd := exec.Command(exe, "guest-hold")
 	cmd.Stdin = bytes.NewReader(b)
 	cmd.Stdout = nil
