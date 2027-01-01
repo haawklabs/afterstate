@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Afterstate authors
+# SPDX-License-Identifier: Apache-2.0
+
 """Installed Docker controls for overlapping admission and isolated quarantine."""
 
 import argparse

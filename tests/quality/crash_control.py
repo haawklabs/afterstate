@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Afterstate authors
+# SPDX-License-Identifier: Apache-2.0
+
 """Shared process and recovery controls for installed admission crash tests."""
 
 import json

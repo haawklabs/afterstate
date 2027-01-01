@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Afterstate authors
+# SPDX-License-Identifier: Apache-2.0
+
 """Fixed, process-isolated admission workers for local Inspect and Harbor runs."""
 
 from contextlib import closing

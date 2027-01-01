@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 The Afterstate authors
+// SPDX-License-Identifier: Apache-2.0
+
 //go:build linux
 
 // Package adapter runs bounded trusted adapters and owns their recovery state.

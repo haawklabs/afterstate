@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Afterstate authors
+# SPDX-License-Identifier: Apache-2.0
+
 """Run real framework lifecycle controls and evaluate evidence after disposal."""
 
 import argparse

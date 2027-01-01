@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Afterstate authors
+# SPDX-License-Identifier: Apache-2.0
+
 """Execute resident-process clone controls on an explicitly local Docker engine."""
 
 import argparse

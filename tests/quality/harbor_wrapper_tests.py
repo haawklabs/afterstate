@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Afterstate authors
+# SPDX-License-Identifier: Apache-2.0
+
 """Serial Harbor admission preserves results and fences lifecycle failures."""
 
 import asyncio

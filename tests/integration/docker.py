@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Afterstate authors
+# SPDX-License-Identifier: Apache-2.0
+
 """Required local Docker controls. Raw operational evidence stays in private storage."""
 
 import argparse

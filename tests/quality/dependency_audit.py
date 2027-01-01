@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Afterstate authors
+# SPDX-License-Identifier: Apache-2.0
+
 """Audit installed inventories and universal locks, rejecting incomplete OSV responses."""
 
 import argparse

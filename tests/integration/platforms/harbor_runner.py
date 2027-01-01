@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Afterstate authors
+# SPDX-License-Identifier: Apache-2.0
+
 """Exercise Harbor's actual Docker environment lifecycle and transport APIs."""
 
 import json

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Afterstate authors
+# SPDX-License-Identifier: Apache-2.0
+
 """The final receipt must match both the live gate and the run that produced it."""
 
 import tempfile

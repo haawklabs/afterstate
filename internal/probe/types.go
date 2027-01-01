@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 The Afterstate authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package probe implements fixtures inside explicitly owned disposable guests.
 package probe
 

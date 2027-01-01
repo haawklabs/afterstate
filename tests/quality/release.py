@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Afterstate authors
+# SPDX-License-Identifier: Apache-2.0
+
 """Build release assets from a clean revision, with optional GitHub release gates."""
 
 import argparse

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Afterstate authors
+# SPDX-License-Identifier: Apache-2.0
+
 """Recovery commands remain private, argument-safe and ownership validated."""
 
 import tempfile

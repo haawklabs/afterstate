@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Afterstate authors
+# SPDX-License-Identifier: Apache-2.0
+
 """Two fixed shards using the local Docker examples and no remote model calls."""
 
 import argparse

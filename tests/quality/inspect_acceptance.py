@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Afterstate authors
+# SPDX-License-Identifier: Apache-2.0
+
 """Isolated installed-package acceptance using public APIs and owned local Docker."""
 
 import argparse

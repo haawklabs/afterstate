@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 The Afterstate authors
+# SPDX-License-Identifier: Apache-2.0
+
 """Export a looping GIF of the generated illustration with Pillow 12.0.0."""
 
 import argparse

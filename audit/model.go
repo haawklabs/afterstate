@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 The Afterstate authors
+// SPDX-License-Identifier: Apache-2.0
+
 // Package audit evaluates supplied lifecycle evidence against explicit contracts.
 // It performs no environment operations and cannot attest to evidence authenticity.
 package audit

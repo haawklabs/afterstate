@@ -1,9 +1,11 @@
 # Contributing
 
-Create a scoped issue with acceptance criteria before implementation, then open one focused PR for that issue. Tests accompany the behavior they validate. Keep unrelated changes separate. See [development and verification](docs/development.md) for local checks and [scenario coverage](docs/scenarios.md) for validation requirements.
+Use the [good first issue label](https://github.com/haawklabs/afterstate/labels/good%20first%20issue) to find small tasks. Start with a scoped issue and acceptance criteria, then open one focused pull request with the checks run on the submitted revision. Keep dependent pull requests in draft until their prerequisites merge, then restack and retest.
 
-Dependent PRs remain drafts until their prerequisites merge and the source is restacked and retested. Do not merge a child into an unmerged feature branch. Preserve a clear issue-to-PR mapping and state the validation performed on the submitted revision.
+Start with [development and verification](docs/development.md) for the pinned tools and local commands. Follow [Effective Go](https://go.dev/doc/effective_go), format with `gofmt` and use the repository's [golangci-lint configuration](.golangci.yml). For Python, follow PEP 8 as enforced by [Ruff](pyproject.toml).
 
-Public issues, PRs, commits, examples and artifacts must not contain personal data, private paths, hostnames, runtime or account identifiers, credentials, raw operational logs, private review notes or conversation history. Use synthetic examples and repository-relative paths. Inspect all proposed text and changed files before publication. Keep private journals and snapshots outside the checkout.
+New functionality must add automated tests. Bug fixes must add a regression test. Use the [scenario coverage guide](docs/scenarios.md) for integration changes.
 
-Use plain, professional language and concise commit titles. Do not add optional assistant signatures or authorship boilerplate. Preserve required licenses, attribution and truthful test provenance. A missing observation must never become a pass.
+Review the pull request diff for correctness, security and privacy, compatibility, test coverage and documentation accuracy. Resolve review feedback before merging. The final revision needs passing required CI and approval from a reviewer with write access other than the author. New pushes require re-approval. Follow the [governance review policy](GOVERNANCE.md#review-and-releases).
+
+Use plain, professional language and concise commit titles. Do not add optional assistant signatures or authorship boilerplate. Use synthetic examples and repository-relative paths. Keep personal data, credentials, private paths, runtime identifiers, raw operational logs and private notes out of public contributions. Keep private journals and snapshots outside the checkout. Preserve licenses, attribution and truthful test provenance. A missing observation must never become a pass.
