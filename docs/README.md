@@ -19,10 +19,12 @@ Afterstate checks declared lifecycle requirements. Its Harbor wrapper and explic
 | Inspect evaluation | [Inspect guide](inspect.md) | Original task logs, separate solver-boundary audit, optional serial disposal admission |
 | Harbor evaluation | [Harbor guide](harbor.md) | Original trial results and serial disposal admission |
 | OpenHands SDK workspace | [Runnable example](../examples/openhands/README.md) | Retained and removed Docker workspace inventory controls |
-| Parallel local evaluations | [Parallel admission](parallel-admission.md) | Independent workers with per-worker quarantine in v0.2.0 |
+| Parallel local evaluations | [Parallel admission](parallel-admission.md) | Independent workers with per-worker quarantine |
 | Python evidence producer | [Python client](python.md) | Validated reports from a separately installed core executable |
 | Go evidence producer | [Go library and CLI](go.md) | Offline contract evaluation and a separate scoped boundary API |
 | Provider integration | [Adapter protocol](adapter-protocol.md) | Explicit ownership, lifecycle completion and reconciliation obligations |
+| External Docker coordinator | [Leftover inventory](docker-inventory.md) | Read-only counts for containers, networks and volumes assigned to one run |
+| Application records | [Record checks](application-state.md) | Attempt-bound outcomes for individual records or registered record sets |
 | Operations tooling | [Live state and recovery](live-admission.md) | Read-only snapshots, fixed-label metrics, targeted verification and recovery |
 
 Check the [compatibility matrix](compatibility.md) before integrating. The installed framework adapters cover pinned versions with owned local Docker environments. A schema-compatible caller is not automatically a tested integration.
@@ -33,7 +35,7 @@ Check the [compatibility matrix](compatibility.md) before integrating. The insta
 - [Scenario coverage](scenarios.md) and [lab challenges](lab-challenges.md) explain what each control is meant to establish.
 - [Installed Inspect validation](inspect-validation.md) and [platform validation](platform-validation.md) describe actual framework tests and their limitations.
 - [Inspect timing methodology](inspect-overhead.md) separates baseline, audit-only and enforced disposal measurements.
-- [Application-state evidence](application-state.md) describes a separate contract, including the SQLite reference collector.
+- [Application-state evidence](application-state.md) describes a separate contract, including the SQLite reference collector and the local [Azure Table](../examples/azure-table/README.md) and [LangGraph](../examples/langgraph/README.md) examples.
 - [SWE-bench Lite example](../examples/swebench/README.md) verifies a native reference-patch grade and Docker cleanup on a fresh retry.
 - [Safety and privacy](security.md) covers probe-level restrictions and the separate CRIU fixture.
 - [Security assurance case](assurance-case.md) and [security review](security-review.md) cover threats, safeguards and review limits.

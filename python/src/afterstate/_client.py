@@ -95,14 +95,14 @@ class Client:
     @property
     def core_version(self) -> str:
         """The single compatible core version."""
-        return "0.2.0"
+        return "0.3.0"
 
     async def _preflight(self) -> None:
         try:
             code, output = await run([self._binary, "version"], timeout=self._timeout)
         except ProcessError:
             raise AuditError("binary compatibility check unavailable") from None
-        if code != 0 or output != b"afterstate 0.2.0\n":
+        if code != 0 or output != b"afterstate 0.3.0\n":
             raise AuditError("unsupported binary version")
 
     def evaluate(self, evidence: dict[str, Any]) -> dict[str, Any]:

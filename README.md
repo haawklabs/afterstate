@@ -20,7 +20,7 @@ Check declared environment lifecycle requirements and verify disposal between su
 
 Afterstate provides a Go evaluator and owned probes for reset, resume and process-clone contracts. Its Python integrations preserve original task results while adding separate lifecycle evidence. Harbor trials and explicitly enabled serial Inspect admission hold subsequent work when disposal fails or cannot be verified. Recovery can remove validated owned resources without changing the original outcome.
 
-**Release: v0.2.0.** The [stable release](https://github.com/haawklabs/afterstate/releases/tag/v0.2.0) provides Go binaries and Python artifacts. Follow [Go installation](docs/go.md), [Python installation](docs/python.md#install-from-pypi), or the runnable [quickstart](docs/quickstart.md). Framework support is limited to the [documented versions and local Docker configurations](docs/compatibility.md).
+**Release: v0.3.0.** The [stable release](https://github.com/haawklabs/afterstate/releases/tag/v0.3.0) provides Go binaries and Python artifacts. Follow [Go installation](docs/go.md), [Python installation](docs/python.md#install-from-pypi), or the runnable [quickstart](docs/quickstart.md). Framework support is limited to the [documented versions and local Docker configurations](docs/compatibility.md).
 
 The core and public [`audit` library](docs/go.md) are Go. The optional [Python package](docs/python.md) integrates the separately installed core with supported Python frameworks.
 
@@ -84,7 +84,8 @@ JSON is the authoritative format. `--format junit` and `--format sarif` provide 
 - Shell: [example preserving exit codes](examples/shell/evaluate.sh).
 - Other runtimes: [executable adapter protocol](docs/adapter-protocol.md).
 - Consumers: [JSON Schema](schemas/afterstate-v1.schema.json).
-- Application records: [separate evidence contract and CLI](docs/application-state.md).
+- Application records: [attempt-bound decisions and record-set evaluation](docs/application-state.md).
+- Docker operations: [read-only leftover inventory for externally coordinated runs](docs/docker-inventory.md).
 
 Stateful orchestration and probes currently require Linux amd64 or arm64. Offline evaluation and report conversion target Linux, macOS and Windows. A compiled target is not a native test result. See the [compatibility matrix](docs/compatibility.md) and [external platform validation](docs/platform-validation.md).
 
